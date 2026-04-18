@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Automation Control Center — API Intake & Form Automation Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-soft: #0d1728;
+      --panel: rgba(11, 21, 37, 0.82);
+      --panel-strong: #0c182b;
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #ecf3ff;
+      --muted: #98a7bf;
+      --blue: #53a6ff;
+      --cyan: #46d6ff;
+      --green: #43d39e;
+      --yellow: #f6c760;
+      --red: #ff6b7a;
+      --purple: #8b7dff;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(83,166,255,0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(139,125,255,0.14), transparent 28%),
+        linear-gradient(180deg, #06101d 0%, #091321 48%, #08111d 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .notice {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: linear-gradient(135deg, rgba(33, 21, 63, 0.92), rgba(16, 26, 54, 0.92));
+      border: 1px solid rgba(139,125,255,0.28);
+      border-left: 4px solid var(--purple);
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .notice strong {
+      display: block;
+      color: #cfc8ff;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 18px 20px;
+      background: rgba(8, 16, 31, 0.7);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 780px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .status-cluster {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      border-radius: 999px;
+      padding: 10px 14px;
+      min-width: 120px;
+    }
+
+    .pill .label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .pill .value {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-main {
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main:before {
+      content: "";
+      position: absolute;
+      inset: -30% auto auto 55%;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(70,214,255,0.2), transparent 62%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+    }
+
+    .hero-main h2 {
+      margin: 0 0 12px;
+      font-size: 38px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      max-width: 760px;
+    }
+
+    .hero-main p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+      max-width: 760px;
+    }
+
+    .hero-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .metric {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 16px;
+      border-radius: 16px;
+    }
+
+    .metric .k {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 6px;
+    }
+
+    .metric .m {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-side {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .mini-panel {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .mini-panel h3, .section-head h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .mini-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .queue-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .queue-cell {
+      background: rgba(8,19,38,0.8);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .queue-cell .n {
+      font-weight: 800;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .queue-cell .t {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 0.95fr 1.2fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid transparent;
+    }
+
+    .ok { background: rgba(67,211,158,0.12); color: #86efc1; border-color: rgba(67,211,158,0.22); }
+    .warn { background: rgba(246,199,96,0.12); color: #ffd983; border-color: rgba(246,199,96,0.22); }
+    .bad { background: rgba(255,107,122,0.12); color: #ff96a0; border-color: rgba(255,107,122,0.22); }
+    .info { background: rgba(83,166,255,0.12); color: #92c7ff; border-color: rgba(83,166,255,0.22); }
+
+    pre, code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .payload {
+      background: #07101d;
+      border: 1px solid rgba(83,166,255,0.18);
+      border-radius: 16px;
+      padding: 14px;
+      color: #c6e0ff;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow: auto;
+      max-height: 300px;
+    }
+
+    .job-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .job-tab {
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.2s ease;
+    }
+
+    .job-tab:hover,
+    .job-tab.active {
+      color: var(--text);
+      border-color: rgba(83,166,255,0.35);
+      background: rgba(83,166,255,0.12);
+      transform: translateY(-1px);
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      transition: 0.25s ease;
+    }
+
+    .step.active {
+      border-color: rgba(70,214,255,0.45);
+      box-shadow: inset 0 0 0 1px rgba(70,214,255,0.18);
+      transform: translateX(2px);
+    }
+
+    .step.done { opacity: 0.88; }
+    .step.pending { opacity: 0.65; }
+
+    .step-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(83,166,255,0.12);
+      color: #9ed1ff;
+      font-size: 18px;
+      border: 1px solid rgba(83,166,255,0.18);
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .step-sub {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .eta {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .browser {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .browser-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .url {
+      flex: 1;
+      margin: 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(8,16,31,0.85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .browser-body {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .checkpoint {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      border: 1px solid var(--line);
+      background: rgba(8,19,38,0.8);
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+      min-height: 78px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .field .input {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ddebff;
+      border-bottom: 1px dashed rgba(255,255,255,0.16);
+      padding-bottom: 6px;
+    }
+
+    .field .hint {
+      margin-top: 8px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .field.highlight {
+      border-color: rgba(70,214,255,0.55);
+      box-shadow: 0 0 0 1px rgba(70,214,255,0.18), inset 0 0 18px rgba(70,214,255,0.05);
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan), var(--green));
+      transition: width 0.5s ease;
+      border-radius: inherit;
+    }
+
+    .log-feed {
+      display: grid;
+      gap: 10px;
+      max-height: 310px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .log-entry .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .log-entry .msg {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .recovery {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .recovery-card {
+      border-radius: 15px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .recovery-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .recovery-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .queue-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+
+    .queue-table th,
+    .queue-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      text-align: left;
+    }
+
+    .queue-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .queue-table tr:hover td { background: rgba(255,255,255,0.025); }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 12px;
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .page { padding: 14px; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .status-cluster { justify-content: flex-start; }
+      .hero-grid, .queue-bar, .form-grid { grid-template-columns: 1fr 1fr; }
+      .hero-main h2 { font-size: 30px; }
+    }
+
+    @media (max-width: 580px) {
+      .hero-grid, .queue-bar, .form-grid { grid-template-columns: 1fr; }
+      .step { grid-template-columns: 38px 1fr; }
+      .eta { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="notice">
+      <div style="font-size:18px;line-height:1">⚠️</div>
+      <div>
+        <strong>Demo Notice</strong>
+        <div style="font-size:13px;line-height:1.6;">All data, metrics, and statistics shown in this demo are simulated for demonstration purposes only. They do not represent real users, transactions, or results. The actual implementation will be configured with your specific requirements and real data.</div>
+      </div>
+    </div>
+
+    <section class="topbar card">
+      <div class="brand">
+        <h1>Web Automation Control Center</h1>
+        <p>Static product demo for an automation platform that fetches records from an API, authenticates into third-party portals, maps payloads into dynamic form fields, retries around failures, and exposes queue health, logs, and delivery metrics.</p>
+      </div>
+      <div class="status-cluster">
+        <div class="pill"><span class="label">Runner Mode</span><span class="value">Headless + Human-Fallback</span></div>
+        <div class="pill"><span class="label">Session State</span><span class="value" id="sessionState">Authenticated</span></div>
+        <div class="pill"><span class="label">Queue Health</span><span class="value">98.7% SLA</span></div>
+      </div>
+    </section>
+
+    <section class="hero">
+      <div class="hero-main card">
+        <div class="eyebrow">Upwork Demo • API → Browser Automation → Form Submission</div>
+        <h2>Production-style browser automation for repetitive third-party form workflows.</h2>
+        <p>This interface showcases how a reliable automation app can intake structured API payloads, validate required fields, preserve login sessions, adapt to changing DOM selectors, recover from page-level failures, and give operators visibility into every queued task and completion outcome.</p>
+        <div class="hero-grid">
+          <div class="metric"><div class="k" id="metricProcessed">1,284</div><div class="m">Records Processed Today</div></div>
+          <div class="metric"><div class="k" id="metricSuccess">97.9%</div><div class="m">Completion Rate</div></div>
+          <div class="metric"><div class="k" id="metricRetry">2.3%</div><div class="m">Retry Rate</div></div>
+          <div class="metric"><div class="k" id="metricTime">43s</div><div class="m">Median Run Time</div></div>
+        </div>
+      </div>
+
+      <div class="hero-side card">
+        <div class="mini-panel">
+          <h3>Core Capabilities</h3>
+          <p>API intake, queue orchestration, credential vault, session reuse, field mapping, selector fallback, retry policies, audit logging, and manual review escalation.</p>
+        </div>
+        <div class="mini-panel">
+          <h3>Failure Recovery Strategy</h3>
+          <p>On field mismatch or expired sessions, the runner pauses, re-authenticates, remaps selectors, resumes from checkpoint, and records every recovery event for operator review.</p>
+        </div>
+        <div class="mini-panel">
+          <h3>Queue Snapshot</h3>
+          <div class="queue-bar">
+            <div class="queue-cell"><div class="n">42</div><div class="t">Queued</div></div>
+            <div class="queue-cell"><div class="n">9</div><div class="t">Running</div></div>
+            <div class="queue-cell"><div class="n">3</div><div class="t">Review</div></div>
+            <div class="queue-cell"><div class="n">611</div><div class="t">Completed</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard">
+      <div class="panel card">
+        <div class="section-head">
+          <div>
+            <h3>API Payload Intake</h3>
+            <p>Incoming job envelope, normalized before execution.</p>
+          </div>
+          <span class="badge info">Webhook / Poll / Batch</span>
+        </div>
+        <div class="job-tabs" id="jobTabs"></div>
+        <pre class="payload" id="payloadView"></pre>
+        <div class="recovery">
+          <div class="recovery-card">
+            <strong>Validation Gate</strong>
+            <p>Schema checks confirm required applicant data, portal ID, target region, and mandatory consent values before a browser worker picks up the job.</p>
+          </div>
+          <div class="recovery-card">
+            <strong>Credential & Session Layer</strong>
+            <p>Per-portal credentials are isolated, cookies are encrypted at rest, and valid sessions are reused to reduce unnecessary logins and CAPTCHA exposure.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel card">
+        <div class="section-head">
+          <div>
+            <h3>Workflow Runner & Dynamic Form Fill</h3>
+            <p>Simulated runbook with checkpointing and selector fallback logic.</p>
+          </div>
+          <span class="badge ok" id="runStatus">Live Job Selected</span>
+        </div>
+
+        <div class="steps" id="steps"></div>
+
+        <div class="browser" style="margin-top:16px;">
+          <div class="browser-top">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div class="url" id="browserUrl">https://partner-portal.example/applications/new</div>
+            <span class="badge info" id="portalStage">Authenticated Session</span>
+          </div>
+          <div class="browser-body">
+            <div class="checkpoint" id="checkpoints"></div>
+            <div class="form-grid" id="formGrid"></div>
+            <div class="progress-wrap">
+              <div class="progress-meta"><span id="progressLabel">Ready to execute selected workflow</span><span id="progressPct">0%</span></div>
+              <div class="progress-bar"><span id="progressBar"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel card">
+        <div class="section-head">
+          <div>
+            <h3>Retries, Logging & Queue Monitoring</h3>
+            <p>Operator-friendly audit trail and recovery actions.</p>
+          </div>
+          <span class="badge warn">Auto-Retry Enabled</span>
+        </div>
+
+        <div class="log-feed" id="logFeed"></div>
+
+        <div class="recovery">
+          <div class="recovery-card">
+            <strong>Failure Recovery</strong>
+            <p id="recoveryText">If a dynamic selector changes, the runner falls back to label matching + XPath heuristics, retests the field, and resumes from the last confirmed checkpoint.</p>
+          </div>
+          <div class="recovery-card">
+            <strong>Completion Metrics</strong>
+            <p id="completionText">Completed 611 jobs today with 598 first-pass successes, 14 automatic recoveries, and 3 routed to manual review.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;overflow:auto;">
+          <table class="queue-table">
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>Portal</th>
+                <th>Status</th>
+                <th>Attempts</th>
+                <th>Last Event</th>
+              </tr>
+            </thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Built as a polished static HTML/CSS/JS demo for the Upwork brief “Web Automation App – Fetch Data from API & Fill 3rd Party Web Forms”.</div>
+  </div>
+
+  <script>
+    const jobs = [
+      {
+        id: 'JOB-4821',
+        name: 'Insurance Enrollment Batch',
+        portal: 'NorthBridge Benefits Portal',
+        endpoint: 'POST /v1/applications/enrollment',
+        browserUrl: 'https://northbridge-benefits.example/enrollment/new',
+        session: 'Authenticated',
+        progress: 92,
+        stage: 'Submitting package',
+        statusBadge: 'Executing Submission',
+        payload: {
+          queue_id: 'NB-2026-04-18-4821',
+          applicant: {
+            first_name: 'Elena',
+            last_name: 'Marin',
+            email: 'elena.marin@example-demo.com',
+            phone: '+1-415-555-0182',
+            address: '244 Harbor Lane, Austin, TX 78701'
+          },
+          policy: {
+            plan_code: 'GOLD-HSA-42',
+            coverage_start: '2026-05-01',
+            dependents: 2,
+            smoker: false
+          },
+          automation_rules: {
+            login_profile: 'northbridge-prod-us',
+            retry_policy: 'selector_fallback_then_resume',
+            evidence_capture: true,
+            submit_confirmation_required: true
+          }
+        },
+        steps: [
+          ['API intake', 'Payload received and normalized against JSON schema.', '✅', 'done', '00:00'],
+          ['Login & session restore', 'Session cookie restored; MFA bypassed via persistent trusted device.', '🔐', 'done', '00:03'],
+          ['Portal navigation', 'Located enrollment wizard and opened new application flow.', '🧭', 'done', '00:06'],
+          ['Dynamic field mapping', 'Matched labels and fallback selectors for plan and household fields.', '🧩', 'done', '00:12'],
+          ['Validation & submit', 'Cross-checking mandatory disclosures before final submit.', '🚀', 'active', 'now'],
+          ['Confirmation capture', 'Receipt ID, screenshot, and response artifact stored.', '🗂️', 'pending', 'next']
+        ],
+        checkpoints: ['Schema verified', 'Session restored', 'Form mapped', 'Submit in progress'],
+        fields: [
+          ['Applicant Name', 'Elena Marin', 'payload.applicant.first_name + last_name'],
+          ['Email', 'elena.marin@example-demo.com', 'payload.applicant.email'],
+          ['Phone', '+1-415-555-0182', 'payload.applicant.phone'],
+          ['Plan', 'GOLD-HSA-42', 'payload.policy.plan_code'],
+          ['Coverage Start', '2026-05-01', 'payload.policy.coverage_start'],
+          ['Dependents', '2', 'payload.policy.dependents']
+        ],
+        highlightField: 4,
+        logs: [
+          ['22:08:11', 'INFO', 'Webhook payload accepted and pushed to queue shard us-east-2.'],
+          ['22:08:13', 'INFO', 'Credential set northbridge-prod-us decrypted in isolated worker context.'],
+          ['22:08:16', 'INFO', 'Session restore succeeded. Portal dashboard loaded in 1.6s.'],
+          ['22:08:20', 'WARN', 'Primary selector #coverage-start unavailable. Switching to label-based fallback.'],
+          ['22:08:21', 'INFO', 'Fallback located alternate field input[data-step="coverageDate"].'],
+          ['22:08:24', 'INFO', 'Pre-submit validation passed. Final acknowledgment modal detected.']
+        ],
+        recovery: 'A selector drift was detected on the coverage start field. The runner used a label-based fallback, verified the entered value, and resumed without restarting the job.',
+        completion: 'First-pass completion expected. One selector fallback triggered, zero manual interventions required, projected run time 41 seconds.',
+        queue: [
+          ['JOB-4821', 'NorthBridge', 'Running', '1', 'Final confirmation pending'],
+          ['JOB-4820', 'NorthBridge', 'Completed', '1', 'Receipt NB-991204 captured'],
+          ['JOB-4818', 'SummitHealth', 'Review', '2', 'Missing underwriting attachment'],
+          ['JOB-4814', 'PioneerCare', 'Queued', '0', 'Waiting for worker slot']
+        ]
+      },
+      {
+        id: 'JOB-5174',
+        name: 'Vendor Compliance Registration',
+        portal: 'CivicProcure Supplier Hub',
+        endpoint: 'POST /v1/vendors/register',
+        browserUrl: 'https://supplierhub.example/vendors/onboarding',
+        session: 'Re-authenticating',
+        progress: 67,
+        stage: 'Session renewed, resuming forms',
+        statusBadge: 'Recovered Run',
+        payload: {
+          queue_id: 'CV-2026-04-18-5174',
+          vendor: {
+            legal_name: 'Orchid Industrial Services LLC',
+            tax_id: '98-7654321',
+            contact_name: 'Maya Reeves',
+            contact_email: 'maya.reeves@example-demo.com',
+            category: 'Facilities Maintenance'
+          },
+          compliance: {
+            insurance_certificate: 'uploaded',
+            diversity_status: 'WBE',
+            conflict_disclosure: 'clear',
+            banking_verified: true
+          },
+          automation_rules: {
+            login_profile: 'civicprocure-supplier-east',
+            retry_policy: 'relogin_then_resume_checkpoint',
+            evidence_capture: true,
+            manual_review_on_upload_error: true
+          }
+        },
+        steps: [
+          ['API intake', 'Vendor packet validated and file references signed.', '✅', 'done', '00:00'],
+          ['Portal login', 'Session expired mid-run; worker triggered controlled re-login.', '🔐', 'active', '00:14'],
+          ['Document upload', 'Insurance certificate already reattached after resume.', '📎', 'done', '00:28'],
+          ['Vendor profile fill', 'Business identity, NAICS, and tax details being replayed from checkpoint.', '🏢', 'active', 'now'],
+          ['Attestation screen', 'Preparing declarations and typed signature.', '✍️', 'pending', 'next'],
+          ['Submission receipt', 'Store confirmation ID and update API callback.', '🗂️', 'pending', 'next']
+        ],
+        checkpoints: ['Files signed', 'Session renewed', 'Upload recovered', 'Profile replaying'],
+        fields: [
+          ['Legal Business Name', 'Orchid Industrial Services LLC', 'payload.vendor.legal_name'],
+          ['Tax ID', '98-7654321', 'payload.vendor.tax_id'],
+          ['Primary Contact', 'Maya Reeves', 'payload.vendor.contact_name'],
+          ['Email', 'maya.reeves@example-demo.com', 'payload.vendor.contact_email'],
+          ['Supplier Category', 'Facilities Maintenance', 'payload.vendor.category'],
+          ['Diversity Status', 'WBE', 'payload.compliance.diversity_status']
+        ],
+        highlightField: 1,
+        logs: [
+          ['22:14:42', 'INFO', 'Supplier packet downloaded from API and staged in encrypted temp storage.'],
+          ['22:14:51', 'WARN', 'Portal redirected to login after 11m idle window. Session token invalidated.'],
+          ['22:14:56', 'INFO', 'Re-authentication successful using stored worker credential set.'],
+          ['22:15:01', 'INFO', 'Checkpoint replay resumed from vendor profile step 3/6.'],
+          ['22:15:05', 'INFO', 'File upload hash matched prior attempt. Duplicate upload skipped safely.'],
+          ['22:15:08', 'INFO', 'Continuing with attestation page after DOM rehydration.']
+        ],
+        recovery: 'The portal forced a login redirect mid-run. Instead of restarting from scratch, the worker re-authenticated, restored the saved upload state, and resumed from the last durable checkpoint.',
+        completion: 'Recovered job now at 67%. One forced re-login, one upload dedupe, no data loss, still within SLA target.',
+        queue: [
+          ['JOB-5174', 'CivicProcure', 'Running', '2', 'Checkpoint replay in progress'],
+          ['JOB-5173', 'CivicProcure', 'Completed', '1', 'Vendor ID VC-88392 returned'],
+          ['JOB-5168', 'NorthBridge', 'Queued', '0', 'Awaiting session pool'],
+          ['JOB-5161', 'CareAxis', 'Review', '3', 'Portal attachment rejected']
+        ]
+      },
+      {
+        id: 'JOB-5310',
+        name: 'Multi-location Permit Filing',
+        portal: 'MetroPermit eFile',
+        endpoint: 'POST /v1/permits/submit',
+        browserUrl: 'https://efile.metropermit.example/permit/application/start',
+        session: 'Queued for manual review',
+        progress: 54,
+        stage: 'Paused for operator decision',
+        statusBadge: 'Escalated Gracefully',
+        payload: {
+          queue_id: 'MP-2026-04-18-5310',
+          applicant: {
+            company: 'Apex Retail Group',
+            site_count: 3,
+            contact: 'Jordan Kim',
+            email: 'jordan.kim@example-demo.com'
+          },
+          permit_packet: {
+            filing_type: 'Temporary occupancy permit',
+            locations: ['Dallas', 'Plano', 'Frisco'],
+            expedite_requested: true,
+            attachments: 4
+          },
+          automation_rules: {
+            login_profile: 'metropermit-tx',
+            retry_policy: 'pause_and_escalate_on_policy_conflict',
+            evidence_capture: true,
+            require_human_approval_for_fee_override: true
+          }
+        },
+        steps: [
+          ['API intake', 'Permit bundle accepted and broken into location-specific subtasks.', '✅', 'done', '00:00'],
+          ['Portal login', 'Session active and municipality selected.', '🔐', 'done', '00:05'],
+          ['Location loop', 'Two of three site forms completed automatically.', '📍', 'done', '00:19'],
+          ['Fee validation', 'Unexpected municipal override requires operator approval.', '💳', 'active', 'hold'],
+          ['Submission resume', 'Remaining location will continue after approval.', '⏯️', 'pending', 'awaiting'],
+          ['Final callback', 'Completion webhook fires with all receipt IDs.', '🗂️', 'pending', 'awaiting']
+        ],
+        checkpoints: ['Packet split', 'Login ready', '2 sites filed', 'Approval required'],
+        fields: [
+          ['Company', 'Apex Retail Group', 'payload.applicant.company'],
+          ['Contact', 'Jordan Kim', 'payload.applicant.contact'],
+          ['Email', 'jordan.kim@example-demo.com', 'payload.applicant.email'],
+          ['Locations', 'Dallas / Plano / Frisco', 'payload.permit_packet.locations'],
+          ['Filing Type', 'Temporary occupancy permit', 'payload.permit_packet.filing_type'],
+          ['Expedite', 'True', 'payload.permit_packet.expedite_requested']
+        ],
+        highlightField: 3,
+        logs: [
+          ['22:20:02', 'INFO', 'Permit packet split into 3 municipality submissions.'],
+          ['22:20:15', 'INFO', 'Dallas and Plano applications submitted successfully.'],
+          ['22:20:27', 'WARN', 'Frisco municipality returned fee override not present in API estimate.'],
+          ['22:20:29', 'WARN', 'Policy rule triggered: require human approval for fee override.'],
+          ['22:20:31', 'INFO', 'Workflow paused cleanly and evidence snapshot attached to review queue.'],
+          ['22:20:33', 'INFO', 'Callback withheld until operator resumes the final site submission.']
+        ],
+        recovery: 'This job demonstrates controlled failure handling: rather than pushing through an uncertain fee exception, the workflow pauses, packages the evidence, and routes the record to manual review with all prior progress preserved.',
+        completion: 'Automation completed 2 of 3 filings, preserved state for the final site, and generated a review package with screenshots, DOM snapshot, and event log.',
+        queue: [
+          ['JOB-5310', 'MetroPermit', 'Review', '1', 'Awaiting fee override approval'],
+          ['JOB-5308', 'MetroPermit', 'Completed', '1', '3 receipts returned'],
+          ['JOB-5303', 'CivicProcure', 'Running', '1', 'Submitting attestation'],
+          ['JOB-5297', 'NorthBridge', 'Queued', '0', 'Rate limit window opens in 18s']
+        ]
+      }
+    ];
+
+    const jobTabs = document.getElementById('jobTabs');
+    const payloadView = document.getElementById('payloadView');
+    const stepsEl = document.getElementById('steps');
+    const formGrid = document.getElementById('formGrid');
+    const logFeed = document.getElementById('logFeed');
+    const queueBody = document.getElementById('queueBody');
+    const progressBar = document.getElementById('progressBar');
+    const progressPct = document.getElementById('progressPct');
+    const progressLabel = document.getElementById('progressLabel');
+    const browserUrl = document.getElementById('browserUrl');
+    const checkpoints = document.getElementById('checkpoints');
+    const recoveryText = document.getElementById('recoveryText');
+    const completionText = document.getElementById('completionText');
+    const portalStage = document.getElementById('portalStage');
+    const runStatus = document.getElementById('runStatus');
+    const sessionState = document.getElementById('sessionState');
+
+    function renderTabs(activeIndex) {
+      jobTabs.innerHTML = '';
+      jobs.forEach((job, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'job-tab' + (index === activeIndex ? ' active' : '');
+        btn.innerHTML = `<strong>${job.id}</strong><br><span style="color:inherit;opacity:.86">${job.name}</span>`;
+        btn.addEventListener('click', () => selectJob(index));
+        jobTabs.appendChild(btn);
+      });
+    }
+
+    function statusClass(type) {
+      if (type === 'INFO') return 'info';
+      if (type === 'WARN') return 'warn';
+      return 'bad';
+    }
+
+    function queueBadge(status) {
+      if (status === 'Completed') return 'ok';
+      if (status === 'Running') return 'info';
+      if (status === 'Review') return 'warn';
+      return 'bad';
+    }
+
+    function selectJob(index) {
+      const job = jobs[index];
+      renderTabs(index);
+      payloadView.textContent = JSON.stringify({
+        job_id: job.id,
+        portal: job.portal,
+        endpoint: job.endpoint,
+        payload: job.payload
+      }, null, 2);
+
+      stepsEl.innerHTML = '';
+      job.steps.forEach(([title, sub, icon, state, eta]) => {
+        const div = document.createElement('div');
+        div.className = `step ${state}`;
+        div.innerHTML = `
+          <div class="step-icon">${icon}</div>
+          <div>
+            <div class="step-title">${title}</div>
+            <div class="step-sub">${sub}</div>
+          </div>
+          <div class="eta">${eta}</div>
+        `;
+        stepsEl.appendChild(div);
+      });
+
+      formGrid.innerHTML = '';
+      job.fields.forEach(([label, value, hint], i) => {
+        const field = document.createElement('div');
+        field.className = 'field' + (i === job.highlightField ? ' highlight' : '');
+        field.innerHTML = `
+          <label>${label}</label>
+          <div class="input">${value}</div>
+          <div class="hint">${hint}</div>
+        `;
+        formGrid.appendChild(field);
+      });
+
+      logFeed.innerHTML = '';
+      job.logs.forEach(([time, level, msg]) => {
+        const row = document.createElement('div');
+        row.className = 'log-entry';
+        row.innerHTML = `
+          <div class="top">
+            <span>${time}</span>
+            <span class="badge ${statusClass(level)}">${level}</span>
+          </div>
+          <div class="msg">${msg}</div>
+        `;
+        logFeed.appendChild(row);
+      });
+
+      queueBody.innerHTML = '';
+      job.queue.forEach(([id, portal, status, attempts, event]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${id}</strong></td>
+          <td>${portal}</td>
+          <td><span class="badge ${queueBadge(status)}">${status}</span></td>
+          <td>${attempts}</td>
+          <td>${event}</td>
+        `;
+        queueBody.appendChild(tr);
+      });
+
+      checkpoints.innerHTML = '';
+      job.checkpoints.forEach(item => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.textContent = item;
+        checkpoints.appendChild(chip);
+      });
+
+      browserUrl.textContent = job.browserUrl;
+      portalStage.textContent = job.stage;
+      runStatus.textContent = job.statusBadge;
+      sessionState.textContent = job.session;
+      recoveryText.textContent = job.recovery;
+      completionText.textContent = job.completion;
+      progressBar.style.width = job.progress + '%';
+      progressPct.textContent = job.progress + '%';
+      progressLabel.textContent = `${job.portal} • ${job.stage}`;
+    }
+
+    function pulseMetrics() {
+      const processed = document.getElementById('metricProcessed');
+      const success = document.getElementById('metricSuccess');
+      const retry = document.getElementById('metricRetry');
+      const time = document.getElementById('metricTime');
+      let tick = 0;
+      setInterval(() => {
+        tick += 1;
+        processed.textContent = (1284 + (tick % 7)).toLocaleString();
+        success.textContent = (97.9 + ((tick % 3) * 0.1)).toFixed(1) + '%';
+        retry.textContent = (2.1 + ((tick % 4) * 0.1)).toFixed(1) + '%';
+        time.textContent = (43 + (tick % 3)) + 's';
+      }, 2200);
+    }
+
+    renderTabs(0);
+    selectJob(0);
+    pulseMetrics();
+  </script>
+</body>
+</html>

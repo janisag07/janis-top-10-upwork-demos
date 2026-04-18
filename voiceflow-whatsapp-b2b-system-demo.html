@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voiceflow Chatbot + Voice Bot + WhatsApp Campaign System for B2B Company</title>
+<style>
+:root{
+  --bg:#081018;
+  --bg2:#0d1724;
+  --card:rgba(14,23,36,.8);
+  --line:rgba(148,163,184,.14);
+  --text:#e8f0fb;
+  --muted:#9db0c9;
+  --green:#25d366;
+  --teal:#2dd4bf;
+  --blue:#60a5fa;
+  --violet:#8b5cf6;
+  --amber:#f59e0b;
+  --rose:#fb7185;
+  --shadow:0 24px 72px rgba(2,6,23,.4);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(37,211,102,.14), transparent 24%),
+    radial-gradient(circle at 100% 0%, rgba(96,165,250,.16), transparent 28%),
+    linear-gradient(180deg,#081018 0%,#0b1420 45%,#09111a 100%);
+}
+.container{max-width:1400px;margin:0 auto;padding:0 24px}
+.topbar{padding:18px 0;border-bottom:1px solid rgba(148,163,184,.08);background:rgba(8,16,24,.74);backdrop-filter:blur(18px);position:sticky;top:0;z-index:20}
+.topbar-inner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:#072212;font-size:24px;box-shadow:0 14px 36px rgba(37,211,102,.22)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}.tabs a{text-decoration:none;color:var(--muted);font-size:13px;font-weight:700;padding:10px 14px;border-radius:999px;border:1px solid rgba(148,163,184,.12);background:rgba(255,255,255,.02)}
+.hero{padding:54px 0 28px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.hero-copy{padding:34px}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(37,211,102,.11);border:1px solid rgba(37,211,102,.22);color:#bdf5cf;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.hero h1{font-size:clamp(2.1rem,4vw,3.85rem);line-height:1.02;margin:18px 0 16px;max-width:12ch}
+.hero p{color:var(--muted);font-size:1.03rem;line-height:1.72;max-width:64ch}
+.disclaimer{margin-top:22px;padding:14px 16px;border-radius:16px;background:rgba(248,250,252,.05);border:1px solid rgba(248,250,252,.12);font-size:.92rem;line-height:1.55;color:#dbe6f8}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.metric{padding:16px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.11)}
+.metric .label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.metric .value{font-size:1.7rem;font-weight:800}.metric .sub{font-size:.84rem;color:#c1d1e7;margin-top:6px}
+.command{padding:24px;display:grid;gap:16px}
+.command-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700;color:#bdf5cf}
+.live::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(37,211,102,.14)}
+.pill{padding:8px 12px;border-radius:999px;font-size:.8rem;font-weight:800}.pill.blue{background:rgba(96,165,250,.12);color:#bfdbfe}.pill.green{background:rgba(37,211,102,.12);color:#bdf5cf}.pill.amber{background:rgba(245,158,11,.12);color:#fcd34d}
+.panel{padding:18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.1)}
+.panel h3{margin:0 0 10px;font-size:1.02rem}
+.panel p{margin:0;color:var(--muted);line-height:1.6}
+.chat{display:grid;gap:10px;margin-top:12px}
+.msg{padding:12px 14px;border-radius:16px;border:1px solid rgba(148,163,184,.08);line-height:1.55;font-size:.94rem;max-width:90%}
+.msg.user{background:rgba(255,255,255,.04)}
+.msg.bot{background:rgba(37,211,102,.08);margin-left:auto}
+.msg.voice{background:rgba(96,165,250,.08)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.section{padding:22px}
+.section h2{margin:0 0 12px;font-size:1.18rem}
+.section .lead{margin:0 0 18px;color:var(--muted);line-height:1.65}
+.list{display:grid;gap:12px}.item{padding:16px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.11)}
+.item-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.item-title{font-weight:800}.item small{display:block;margin-top:7px;color:var(--muted);line-height:1.55}
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
+.col{padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.11)}
+.col h3{margin:0 0 12px;font-size:.92rem}.lead-card{padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.09);margin-bottom:10px}
+.lead-card:last-child{margin-bottom:0}.lead-card strong{display:block;font-size:.92rem}.lead-card span{display:block;font-size:.82rem;color:var(--muted);margin-top:5px}
+.wide{margin-top:24px;padding:22px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.step{padding:18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.11)}
+.step .num{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--green),var(--teal));color:#032413;margin-bottom:12px}
+.step h3{margin:0 0 8px;font-size:1rem}.step p{margin:0;color:var(--muted);line-height:1.58;font-size:.93rem}
+.footer{padding:30px 0 46px;color:var(--muted);font-size:.92rem}
+@media (max-width:1120px){.hero-grid,.dual{grid-template-columns:1fr}.metric-grid,.pipeline,.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.container{padding:0 16px}.hero-copy,.command,.section,.wide{padding:20px}.metric-grid,.pipeline,.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand"><div class="logo">✦</div><div>B2B Flow Command</div></div>
+    <div class="tabs">
+      <a href="#orchestration">Orchestration</a>
+      <a href="#campaigns">Campaigns</a>
+      <a href="#crm">CRM Automation</a>
+      <a href="#journey">Customer Journey</a>
+    </div>
+  </div>
+</div>
+
+<main class="container hero" id="orchestration">
+  <div class="hero-grid">
+    <section class="card hero-copy">
+      <div class="badge">Voiceflow + Voice Bot + WhatsApp</div>
+      <h1>One unified B2B conversation system.</h1>
+      <p>
+        This demo presents a polished static concept for a B2B company using a Voiceflow-powered chatbot, a voice bot for
+        inbound qualification, WhatsApp campaign automation, and CRM routing. The experience is designed to show how
+        website conversations, phone interactions, and outbound messaging can feed a shared automation and follow-up engine.
+      </p>
+      <div class="disclaimer" role="note">
+        Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="label">Qualified conversations</div><div class="value">128</div><div class="sub">This month across chat + voice</div></div>
+        <div class="metric"><div class="label">WhatsApp reply rate</div><div class="value">41%</div><div class="sub">Segmented B2B outbound campaigns</div></div>
+        <div class="metric"><div class="label">Booked demos</div><div class="value">22</div><div class="sub">Auto-routed to sales calendar</div></div>
+        <div class="metric"><div class="label">CRM sync success</div><div class="value">99.2%</div><div class="sub">Fields, tags, tasks, and notes</div></div>
+      </div>
+    </section>
+
+    <aside class="card command">
+      <div class="command-head">
+        <div class="live">Live orchestration snapshot</div>
+        <div class="pill blue">3 channels active</div>
+      </div>
+      <div class="panel">
+        <h3>Voiceflow web chatbot</h3>
+        <p>Website visitor asks about implementation time, pricing band, and integrations. Bot qualifies company size and pushes high-intent leads to sales.</p>
+        <div class="chat">
+          <div class="msg user"><strong>Visitor:</strong> We need a chatbot for inbound leads and WhatsApp follow-up for our sales team.</div>
+          <div class="msg bot"><strong>Bot:</strong> Great fit. How many monthly inbound leads do you handle and which CRM are you using today?</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Voice bot handoff</h3>
+        <p>When a lead requests a call, the voice bot handles initial discovery and passes a structured summary into CRM before the rep joins.</p>
+        <div class="chat">
+          <div class="msg voice"><strong>Voice Bot:</strong> I can help schedule a solutions call. Are you replacing a current chatbot or building from scratch?</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>WhatsApp campaign result</h3>
+        <p>Segment-based outbound sends case study, checks interest, then routes positive responses into pipeline with campaign attribution.</p>
+        <div class="chat">
+          <div class="msg user"><strong>Prospect:</strong> Yes, send me a few examples. We may pilot this next quarter.</div>
+          <div class="msg bot"><strong>Automation:</strong> Case study sent, lead scored 82/100, sales owner assigned, task due tomorrow.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="dual" id="campaigns">
+    <section class="card section">
+      <h2>Multi-channel automation blocks</h2>
+      <p class="lead">This concept is structured like a real delivery: each channel handles its own conversation, while shared logic keeps qualification, follow-up, and CRM updates consistent.</p>
+      <div class="list">
+        <div class="item"><div class="item-top"><div class="item-title">Voiceflow chatbot logic</div><div class="pill green">Live path</div></div><small>FAQ responses, qualification prompts, pricing guardrails, fallback answers, demo request capture, and escalation to human sales.</small></div>
+        <div class="item"><div class="item-top"><div class="item-title">Voice bot qualification</div><div class="pill blue">Inbound</div></div><small>Collects company size, use case, urgency, and preferred implementation timeline before creating a structured CRM note.</small></div>
+        <div class="item"><div class="item-top"><div class="item-title">WhatsApp campaign engine</div><div class="pill amber">Outbound</div></div><small>Handles segment selection, personalization tokens, send windows, reply classification, and opt-out-safe branching.</small></div>
+      </div>
+    </section>
+
+    <section class="card section" id="crm">
+      <h2>CRM automation + sales visibility</h2>
+      <p class="lead">A strong B2B system is not just messaging. It needs routing, ownership, attribution, lifecycle stages, and a clean sales handoff.</p>
+      <div class="pipeline">
+        <div class="col">
+          <h3>New leads</h3>
+          <div class="lead-card"><strong>Harbor Peak Logistics</strong><span>Website bot • Asked about WhatsApp alerts</span></div>
+          <div class="lead-card"><strong>Northline Systems</strong><span>Voice bot • Requested pricing discussion</span></div>
+        </div>
+        <div class="col">
+          <h3>Qualified</h3>
+          <div class="lead-card"><strong>Alto Manufacturing</strong><span>83 score • HubSpot integration needed</span></div>
+          <div class="lead-card"><strong>Fenix Supply Group</strong><span>76 score • Demo requested this week</span></div>
+        </div>
+        <div class="col">
+          <h3>Campaign engaged</h3>
+          <div class="lead-card"><strong>Brightstone B2B</strong><span>Replied to case study sequence</span></div>
+          <div class="lead-card"><strong>Kepler Freight</strong><span>Clicked ROI calculator link</span></div>
+        </div>
+        <div class="col">
+          <h3>Booked demo</h3>
+          <div class="lead-card"><strong>Vantage Industrial</strong><span>Thursday • 11:00 AM • AE assigned</span></div>
+          <div class="lead-card"><strong>Orion MedTech</strong><span>Friday • 2:30 PM • Discovery deck sent</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card wide" id="journey">
+    <h2 style="margin:0;font-size:1.2rem">Illustrated customer journey</h2>
+    <p style="margin:10px 0 0;color:var(--muted);line-height:1.7;max-width:78ch">The main selling point for this job is orchestration. This static demo makes the system feel cohesive: leads can enter from site chat, voice, or WhatsApp, then move through qualification, nurturing, and CRM automation without losing context.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Lead enters channel</h3><p>Prospect starts on website, phone, or WhatsApp. Source and intent are captured immediately.</p></div>
+      <div class="step"><div class="num">2</div><h3>Shared qualification logic</h3><p>Voiceflow and voice bot ask aligned discovery questions so downstream CRM fields stay consistent.</p></div>
+      <div class="step"><div class="num">3</div><h3>Campaign + nurture branching</h3><p>Interested leads receive the right WhatsApp sequence, case study, reminder, or booking prompt automatically.</p></div>
+      <div class="step"><div class="num">4</div><h3>CRM action + ownership</h3><p>Deal stage updates, tasks, notes, attribution, and rep assignment happen instantly for sales visibility.</p></div>
+    </div>
+  </section>
+</main>
+
+<div class="footer">
+  <div class="container">Static demo file created for the job brief: <strong>Voiceflow Chatbot + Voice Bot + WhatsApp Campaign System for B2B Company</strong>.</div>
+</div>
+</body>
+</html>

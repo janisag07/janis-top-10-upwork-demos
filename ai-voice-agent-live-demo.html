@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Voice Agent — Live Demo Build + Full Production Opportunity</title>
+<style>
+:root{
+  --bg:#07111f;
+  --bg2:#0d1b2e;
+  --card:rgba(13,27,46,.78);
+  --line:rgba(148,163,184,.16);
+  --text:#e5eefc;
+  --muted:#9fb2cf;
+  --cyan:#5eead4;
+  --blue:#60a5fa;
+  --violet:#8b5cf6;
+  --green:#34d399;
+  --amber:#fbbf24;
+  --red:#f87171;
+  --shadow:0 24px 80px rgba(2,8,23,.45);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(96,165,250,.16), transparent 28%),
+    radial-gradient(circle at top right, rgba(139,92,246,.16), transparent 25%),
+    linear-gradient(180deg, #07111f 0%, #081420 40%, #0a1727 100%);
+}
+.container{max-width:1380px;margin:0 auto;padding:0 24px}
+header{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(18px);
+  background:rgba(7,17,31,.72);
+  border-bottom:1px solid rgba(148,163,184,.08);
+}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:16px}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800;letter-spacing:.02em}
+.logo{
+  width:44px;height:44px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+  color:#082032;font-size:22px;box-shadow:0 10px 30px rgba(94,234,212,.25)
+}
+.nav-links{display:flex;gap:10px;flex-wrap:wrap}
+.nav-links a,.chip{
+  color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;
+  padding:10px 14px;border-radius:999px;border:1px solid rgba(148,163,184,.12);
+  background:rgba(255,255,255,.02)
+}
+.hero{padding:56px 0 30px}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:26px;align-items:stretch}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow)
+}
+.hero-copy{padding:34px}
+.badge{
+  display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;
+  background:rgba(52,211,153,.11);border:1px solid rgba(52,211,153,.24);color:#b9f5de;
+  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+}
+.hero h1{font-size:clamp(2.2rem,4vw,4rem);line-height:1.02;margin:18px 0 16px;max-width:13ch}
+.hero p{color:var(--muted);font-size:1.03rem;line-height:1.7;max-width:62ch}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{
+  padding:14px 18px;border-radius:14px;border:1px solid transparent;text-decoration:none;
+  font-weight:800;font-size:.96rem;display:inline-flex;align-items:center;gap:10px
+}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#082032}
+.btn-secondary{border-color:rgba(148,163,184,.18);color:var(--text);background:rgba(255,255,255,.02)}
+.disclaimer{
+  margin-top:22px;padding:14px 16px;border-radius:16px;
+  background:rgba(248,250,252,.05);border:1px solid rgba(248,250,252,.12);
+  color:#dbe7fb;font-size:.92rem;line-height:1.55
+}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0 0}
+.metric{padding:16px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.12)}
+.metric .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.metric .value{font-size:1.7rem;font-weight:800}
+.metric .delta{font-size:.83rem;color:#b8c8e3;margin-top:7px}
+.live-desk{padding:24px;display:flex;flex-direction:column;gap:18px}
+.top-strip{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.live-dot{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#b9f5de;font-size:.9rem}
+.live-dot::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(52,211,153,.15)}
+.score{padding:8px 12px;border-radius:999px;background:rgba(96,165,250,.12);color:#bfdbfe;border:1px solid rgba(96,165,250,.2);font-size:.82rem;font-weight:700}
+.call-card{padding:18px;border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));border:1px solid rgba(148,163,184,.12)}
+.call-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.call-name{font-size:1.15rem;font-weight:800}
+.call-sub{font-size:.88rem;color:var(--muted);margin-top:4px}
+.pill{padding:7px 10px;border-radius:999px;font-size:.75rem;font-weight:800}
+.pill.green{background:rgba(52,211,153,.12);color:#b9f5de}
+.pill.amber{background:rgba(251,191,36,.12);color:#fde68a}
+.transcript{display:grid;gap:10px;margin-top:14px}
+.bubble{padding:12px 14px;border-radius:16px;line-height:1.55;font-size:.94rem;border:1px solid rgba(148,163,184,.1)}
+.bubble.ai{background:rgba(94,234,212,.08)}
+.bubble.caller{background:rgba(96,165,250,.08)}
+.dual{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:24px}
+.section{padding:22px}
+.section h2{margin:0 0 14px;font-size:1.18rem}
+.section p.lead{margin:0 0 18px;color:var(--muted);line-height:1.65}
+.flow-list,.booking-list,.timeline{display:grid;gap:12px}
+.step,.booking-item,.time-item{
+  padding:16px;border-radius:18px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(148,163,184,.11)
+}
+.step-top,.booking-top,.time-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.step-title,.booking-title,.time-title{font-weight:800}
+.step small,.booking-item small,.time-item small{display:block;color:var(--muted);margin-top:6px;line-height:1.5}
+.status-ok{color:#b9f5de}.status-warn{color:#fde68a}.status-red{color:#fecaca}
+.calendar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.slot{padding:14px;border-radius:16px;background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.16)}
+.slot .day{font-weight:800}.slot .time{margin-top:6px;color:var(--muted);font-size:.9rem}
+.stack{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+.stack-card{padding:18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.12)}
+.stack-card h3{margin:0 0 8px;font-size:1rem}.stack-card p{margin:0;color:var(--muted);line-height:1.6;font-size:.93rem}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.92rem}
+@media (max-width:1100px){
+  .hero-grid,.dual{grid-template-columns:1fr}
+  .metrics,.stack{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:700px){
+  .container{padding:0 16px}
+  .hero-copy,.live-desk,.section{padding:20px}
+  .metrics,.stack,.calendar{grid-template-columns:1fr}
+  .nav{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="brand"><div class="logo">☎</div><div>VoxFront Desk AI</div></div>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#call-flow">Call Flow</a>
+      <a href="#booking">Booking</a>
+      <a href="#ops">Production Readiness</a>
+    </div>
+  </div>
+</header>
+
+<main class="container hero" id="overview">
+  <div class="hero-grid">
+    <section class="panel hero-copy">
+      <div class="badge">AI Voice Agent • Live Demo Build</div>
+      <h1>AI receptionist demo built to feel production-ready.</h1>
+      <p>
+        This static demo showcases a premium front-desk style voice AI experience for inbound calls, lead capture,
+        qualification, appointment booking, escalation, and CRM handoff. It is designed to visually communicate how a live
+        voice agent could operate for clinics, home services, agencies, or appointment-driven teams.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#call-flow">Explore Call Journey</a>
+        <a class="btn btn-secondary" href="#ops">See Production Scope</a>
+      </div>
+      <div class="disclaimer" role="note">
+        Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="label">Answer rate</div><div class="value">97.8%</div><div class="delta">+11% after-hours coverage</div></div>
+        <div class="metric"><div class="label">Avg handle time</div><div class="value">2m 14s</div><div class="delta">Includes booking + FAQ resolution</div></div>
+        <div class="metric"><div class="label">Booked calls</div><div class="value">46</div><div class="delta">This week across inbound queue</div></div>
+        <div class="metric"><div class="label">Human transfer</div><div class="value">9%</div><div class="delta">High-value or exception routing only</div></div>
+      </div>
+    </section>
+
+    <aside class="panel live-desk">
+      <div class="top-strip">
+        <div class="live-dot">Live call simulation</div>
+        <div class="score">Intent confidence 94%</div>
+      </div>
+      <div class="call-card">
+        <div class="call-head">
+          <div>
+            <div class="call-name">Incoming caller: Sarah Bennett</div>
+            <div class="call-sub">Source: Google Maps • Returning patient • Wants same-week consultation</div>
+          </div>
+          <div class="pill green">Captured</div>
+        </div>
+        <div class="transcript">
+          <div class="bubble ai"><strong>AI Receptionist:</strong> Thanks for calling Northwood Wellness. I can help with booking, pricing questions, or getting a callback scheduled.</div>
+          <div class="bubble caller"><strong>Caller:</strong> I need the earliest appointment for a new patient visit, ideally after 4 PM.</div>
+          <div class="bubble ai"><strong>AI Receptionist:</strong> I found openings Wednesday at 4:30 PM and Thursday at 5:15 PM. Would you like me to reserve one and text your intake link?</div>
+          <div class="bubble caller"><strong>Caller:</strong> Wednesday works. Please text me the link too.</div>
+        </div>
+      </div>
+      <div class="call-card">
+        <div class="call-head">
+          <div>
+            <div class="call-name">Automation actions triggered</div>
+            <div class="call-sub">Real-time tasks performed after intent detection</div>
+          </div>
+          <div class="pill amber">3 actions</div>
+        </div>
+        <div class="transcript">
+          <div class="bubble ai">✓ Appointment hold placed in scheduling calendar</div>
+          <div class="bubble ai">✓ CRM contact updated with call summary + urgency tag</div>
+          <div class="bubble ai">✓ SMS intake link queued with confirmation reminder</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="dual">
+    <section class="panel section" id="call-flow">
+      <h2>Receptionist call flow</h2>
+      <p class="lead">A premium voice AI front desk should do more than answer questions. It should route fast, sound natural, capture structured data, and move the caller toward a booked outcome.</p>
+      <div class="flow-list">
+        <div class="step">
+          <div class="step-top"><div class="step-title">1. Greeting + intent detection</div><div class="status-ok">Active</div></div>
+          <small>Warm branded greeting, language detection, caller history lookup, and routing to booking, support, billing, or emergency fallback.</small>
+        </div>
+        <div class="step">
+          <div class="step-top"><div class="step-title">2. Smart qualification</div><div class="status-ok">Collected</div></div>
+          <small>Captures service type, urgency, preferred time window, location constraints, referral source, and whether a transfer is needed.</small>
+        </div>
+        <div class="step">
+          <div class="step-top"><div class="step-title">3. Booking logic</div><div class="status-ok">Confirmed</div></div>
+          <small>Checks availability, proposes ranked time slots, handles objections, and confirms via SMS or email follow-up.</small>
+        </div>
+        <div class="step">
+          <div class="step-top"><div class="step-title">4. Escalation rules</div><div class="status-warn">Conditional</div></div>
+          <small>Transfers high-value leads, clinical edge cases, or dissatisfied callers to a human team member with full context summary.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section" id="booking">
+      <h2>Booking + follow-up snapshot</h2>
+      <p class="lead">This panel simulates the exact handoff many clients want: voice intake, confirmed slot, and automatic follow-up that keeps no-show rates lower.</p>
+      <div class="booking-list">
+        <div class="booking-item">
+          <div class="booking-top"><div class="booking-title">Reserved appointment</div><div class="pill green">Booked</div></div>
+          <small>New patient consultation • Wednesday • 4:30 PM • SMS intake form sent in under 4 seconds.</small>
+        </div>
+        <div class="booking-item">
+          <div class="booking-top"><div class="booking-title">Reminder automation</div><div class="pill amber">Queued</div></div>
+          <small>24-hour reminder, 2-hour reminder, and missed-call reactivation branch prepared automatically.</small>
+        </div>
+      </div>
+      <div class="calendar">
+        <div class="slot"><div class="day">Wed</div><div class="time">4:30 PM • Reserved</div></div>
+        <div class="slot"><div class="day">Thu</div><div class="time">5:15 PM • Backup option</div></div>
+        <div class="slot"><div class="day">Fri</div><div class="time">3:45 PM • Overflow slot</div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dual" id="ops">
+    <section class="panel section">
+      <h2>Operations dashboard</h2>
+      <div class="timeline">
+        <div class="time-item"><div class="time-top"><div class="time-title">09:12 AM — Missed call recovered</div><div class="status-ok">Recovered</div></div><small>AI called back within 45 seconds, answered pricing question, and converted to booked consultation.</small></div>
+        <div class="time-item"><div class="time-top"><div class="time-title">11:08 AM — Bilingual routing</div><div class="status-ok">Spanish path</div></div><small>Detected Spanish preference and switched prompt stack without human intervention.</small></div>
+        <div class="time-item"><div class="time-top"><div class="time-title">02:37 PM — Priority transfer</div><div class="status-red">Manual handoff</div></div><small>Escalated urgent complaint to front office with transcript summary and caller sentiment note.</small></div>
+      </div>
+    </section>
+
+    <section class="panel section">
+      <h2>What this demo implies for production</h2>
+      <p class="lead">The visual scope supports a real delivery path: call handling logic, CRM sync, scheduling integration, messaging automation, analytics, and exception routing.</p>
+      <div class="flow-list">
+        <div class="step"><div class="step-top"><div class="step-title">Telephony + voice stack</div><div class="status-ok">Ready</div></div><small>Inbound/outbound call handling, speech-to-text, text-to-speech, interruption handling, and latency tuning.</small></div>
+        <div class="step"><div class="step-top"><div class="step-title">Calendar + CRM integrations</div><div class="status-ok">Ready</div></div><small>Booking APIs, lead records, tags, summaries, follow-up triggers, and call outcome analytics.</small></div>
+        <div class="step"><div class="step-top"><div class="step-title">Monitoring + QA</div><div class="status-warn">Recommended</div></div><small>Transcript review, failed-intent detection, escalation tuning, retry logic, and reporting dashboard.</small></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="stack">
+    <div class="stack-card"><h3>Natural conversation design</h3><p>Sounds like a polished receptionist, not a brittle IVR menu. The emphasis is tone, interruption handling, and concise answers.</p></div>
+    <div class="stack-card"><h3>Lead capture discipline</h3><p>Every call leaves structured output: reason, urgency, preferred slot, contact method, and summarized next action.</p></div>
+    <div class="stack-card"><h3>Conversion-focused automation</h3><p>The call is only step one. Reminder cadence, intake completion, and reschedule recovery are built into the journey.</p></div>
+    <div class="stack-card"><h3>Premium visual presentation</h3><p>Designed specifically to sell a live demo build and position the work as expandable into a full production deployment.</p></div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">Static demo file created for the job brief: <strong>AI Voice Agent — Live Demo Build + Full Production Opportunity</strong>.</div>
+</footer>
+</body>
+</html>

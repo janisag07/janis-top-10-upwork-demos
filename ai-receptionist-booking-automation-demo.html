@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Receptionist & Booking Automation Demo</title>
+  <style>
+    :root {
+      --bg: #0a0c15;
+      --bg2: #12172a;
+      --panel: rgba(15, 20, 34, 0.9);
+      --panel-2: rgba(19, 26, 46, 0.96);
+      --line: rgba(154, 168, 194, 0.14);
+      --text: #f4f7ff;
+      --muted: #99a7c4;
+      --indigo: #7f8cff;
+      --cyan: #5be5ff;
+      --green: #37d39d;
+      --gold: #ffc96a;
+      --pink: #ff72c7;
+      --red: #ff6f7e;
+      --shadow: 0 20px 70px rgba(0,0,0,0.34);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(127,140,255,0.18), transparent 26%),
+        radial-gradient(circle at 100% 0%, rgba(91,229,255,0.14), transparent 20%),
+        linear-gradient(180deg, #080b14 0%, #0b1020 45%, #0c1120 100%);
+      min-height: 100vh;
+    }
+
+    .page { max-width: 1460px; margin: 0 auto; padding: 24px; }
+
+    .disclaimer {
+      background: linear-gradient(135deg, rgba(63,19,63,0.94), rgba(21,29,58,0.92));
+      border: 1px solid rgba(255,114,199,0.25);
+      border-left: 4px solid var(--pink);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e5d9f3;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hero-main {
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      right: -100px;
+      top: -120px;
+      background: radial-gradient(circle, rgba(127,140,255,0.22), transparent 64%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-main h1 {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 5.6vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+      max-width: 780px;
+    }
+
+    .hero-main p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 760px;
+      font-size: 15px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .metric {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .metric .num { font-weight: 900; font-size: 28px; letter-spacing: -0.04em; margin-bottom: 6px; }
+    .metric .meta { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+
+    .hero-side { padding: 22px; display: grid; gap: 14px; }
+    .mini {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .mini h3, .section-head h3 { margin: 0 0 6px; }
+    .mini p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .pad { padding: 22px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-head p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .b-indigo { background: rgba(127,140,255,.14); color: #d0d5ff; border-color: rgba(127,140,255,.28); }
+    .b-cyan { background: rgba(91,229,255,.12); color: #c7f8ff; border-color: rgba(91,229,255,.26); }
+    .b-green { background: rgba(55,211,157,.12); color: #bdf2dd; border-color: rgba(55,211,157,.25); }
+    .b-gold { background: rgba(255,201,106,.12); color: #ffe2a8; border-color: rgba(255,201,106,.25); }
+    .b-red { background: rgba(255,111,126,.12); color: #ffc3ca; border-color: rgba(255,111,126,.25); }
+    .b-pink { background: rgba(255,114,199,.12); color: #ffd0ee; border-color: rgba(255,114,199,.25); }
+
+    .conversation {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bubble {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      max-width: 92%;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .caller { background: rgba(255,255,255,0.04); }
+    .assistant-bubble {
+      margin-left: auto;
+      background: linear-gradient(135deg, rgba(127,140,255,0.18), rgba(91,229,255,0.1));
+      border-color: rgba(127,140,255,0.24);
+    }
+
+    .bubble strong { display:block; margin-bottom: 6px; }
+    .bubble .meta { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+
+    .booking-flow { display: grid; gap: 12px; }
+    .flow-step {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .flow-step h4 { margin: 0 0 8px; font-size: 15px; }
+    .flow-step p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+    .ops-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .ops-card .label { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+    .ops-card .value { margin-top: 8px; font-size: 28px; font-weight: 900; letter-spacing: -.04em; }
+    .ops-card p { color: var(--muted); margin: 8px 0 0; line-height: 1.6; font-size: 13px; }
+
+    .schedule {
+      display: grid;
+      gap: 10px;
+    }
+    .slot-row {
+      display: grid;
+      grid-template-columns: .75fr 1.3fr .85fr .8fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+    .slot-row.header {
+      background: transparent;
+      border: none;
+      padding: 0 2px 6px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .tasks { display: grid; gap: 12px; }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .task h4 { margin: 0 0 6px; font-size: 15px; }
+    .task p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+    .footer-note {
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1100px) {
+      .hero, .layout { grid-template-columns: 1fr; }
+      .hero-metrics, .ops-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .page { padding: 16px; }
+      .hero-metrics, .ops-grid { grid-template-columns: 1fr; }
+      .section-head { flex-direction: column; align-items: flex-start; }
+      .slot-row, .task { grid-template-columns: 1fr; }
+      .bubble { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="disclaimer"><strong>Disclaimer:</strong> All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.</div>
+
+    <section class="hero">
+      <div class="card hero-main">
+        <div class="eyebrow">AI Receptionist · Lead Capture · Booking Automation</div>
+        <h1>Never miss a call, inquiry, or appointment request again.</h1>
+        <p>This static demo presents a fixed-price style AI receptionist system for service businesses, clinics, agencies, or local operators that need 24/7 call handling, instant lead qualification, appointment booking, and workflow follow-through across voice, SMS, web chat, and CRM pipelines.</p>
+        <div class="hero-metrics">
+          <div class="metric"><div class="num">94%</div><div class="meta">Calls answered automatically</div></div>
+          <div class="metric"><div class="num">61</div><div class="meta">Bookings captured this week</div></div>
+          <div class="metric"><div class="num">37s</div><div class="meta">Average qualification time</div></div>
+          <div class="metric"><div class="num">28%</div><div class="meta">Lead-to-booking uplift</div></div>
+        </div>
+      </div>
+
+      <div class="card hero-side">
+        <div class="mini">
+          <h3>Core automation scope</h3>
+          <p>Answer inbound calls, ask smart intake questions, quote basic availability, book appointments, collect missed-call leads, and trigger confirmations and reminders.</p>
+        </div>
+        <div class="mini">
+          <h3>Integrations this could feed</h3>
+          <p>Calendars, CRM, scheduling tools, dispatch boards, email, SMS, internal Slack alerts, and lightweight business workflows.</p>
+        </div>
+        <div class="mini">
+          <h3>Best fit</h3>
+          <p>Businesses with repetitive reception tasks, after-hours demand, frequent no-shows, and staff spending too much time on scheduling or callback admin.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card pad">
+        <div class="section-head">
+          <div>
+            <h3>Sample AI receptionist conversation</h3>
+            <p>Illustrative caller flow showing qualification, scheduling, and lead capture.</p>
+          </div>
+          <span class="badge b-pink">Voice + SMS handoff</span>
+        </div>
+
+        <div class="conversation">
+          <div class="bubble caller">
+            <strong>Caller</strong>
+            <div class="meta">Inbound call · New lead</div>
+            Hi, I need to book a consultation for sometime this week. I also want to know whether evening slots are available.
+          </div>
+          <div class="bubble assistant-bubble">
+            <strong>AI Receptionist</strong>
+            <div class="meta">Intent detected: appointment request</div>
+            Absolutely — I can help with that. Are you looking for an in-person or remote consultation, and what service are you interested in?
+          </div>
+          <div class="bubble caller">
+            <strong>Caller</strong>
+            <div class="meta">Lead qualification</div>
+            In person. It’s for a first-time strategy session, preferably after 5 PM. My name is Jordan Vale.
+          </div>
+          <div class="bubble assistant-bubble">
+            <strong>AI Receptionist</strong>
+            <div class="meta">Calendar lookup + contact capture</div>
+            Thanks, Jordan. I found two evening openings: Wednesday at 5:30 PM or Thursday at 6:15 PM. Which works better, and what’s the best mobile number for your confirmation text?
+          </div>
+          <div class="bubble caller">
+            <strong>Caller</strong>
+            <div class="meta">Booking confirmation</div>
+            Thursday at 6:15 PM works. Use 555-0189.
+          </div>
+          <div class="bubble assistant-bubble">
+            <strong>AI Receptionist</strong>
+            <div class="meta">Booked + follow-up automation</div>
+            Perfect — you’re booked for Thursday at 6:15 PM. I’ve sent a confirmation text, added your intake link, and flagged this as a first-time consultation for the team.
+          </div>
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div class="section-head">
+          <div>
+            <h3>Booking automation workflow</h3>
+            <p>How the receptionist agent can convert inquiries into scheduled appointments.</p>
+          </div>
+          <span class="badge b-indigo">Fixed-price style deliverable</span>
+        </div>
+
+        <div class="booking-flow">
+          <div class="flow-step">
+            <h4>1. Answer and identify intent</h4>
+            <p>Recognize booking, cancellation, pricing, directions, urgent callback, or general lead inquiries across voice, web chat, or SMS.</p>
+          </div>
+          <div class="flow-step">
+            <h4>2. Qualify without friction</h4>
+            <p>Collect name, contact details, service type, preferred timing, urgency, and any business-specific intake fields.</p>
+          </div>
+          <div class="flow-step">
+            <h4>3. Offer real availability</h4>
+            <p>Read from a scheduling source, propose approved slots, handle reschedules, and avoid overbooking using rules and buffers.</p>
+          </div>
+          <div class="flow-step">
+            <h4>4. Trigger follow-through</h4>
+            <p>Send confirmation texts, calendar invites, intake forms, internal alerts, reminders, and no-show prevention nudges.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card pad">
+        <div class="section-head">
+          <div>
+            <h3>Operations dashboard snapshot</h3>
+            <p>Example KPIs a business owner or operations manager would see.</p>
+          </div>
+          <span class="badge b-green">Owner visibility</span>
+        </div>
+
+        <div class="ops-grid">
+          <div class="ops-card"><div class="label">Missed calls recovered</div><div class="value">42</div><p>Leads captured by AI callback flow after business hours or when staff were busy.</p></div>
+          <div class="ops-card"><div class="label">Appointments booked</div><div class="value">18</div><p>New appointments created automatically in the last 7 days.</p></div>
+          <div class="ops-card"><div class="label">Reschedules handled</div><div class="value">9</div><p>Existing customers moved to new times without manual staff intervention.</p></div>
+          <div class="ops-card"><div class="label">Avg first response</div><div class="value">12s</div><p>Time for the receptionist agent to engage an inbound caller or site visitor.</p></div>
+          <div class="ops-card"><div class="label">Lead quality score</div><div class="value">8.7</div><p>Weighted score based on budget fit, urgency, and booking readiness.</p></div>
+          <div class="ops-card"><div class="label">No-show risk flagged</div><div class="value">6</div><p>Contacts marked for extra reminder logic based on behavior patterns.</p></div>
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div class="section-head">
+          <div>
+            <h3>Today’s booking board</h3>
+            <p>Example of live appointment and queue visibility.</p>
+          </div>
+          <span class="badge b-cyan">Scheduling board</span>
+        </div>
+
+        <div class="schedule">
+          <div class="slot-row header"><div>Time</div><div>Customer</div><div>Channel</div><div>Status</div></div>
+          <div class="slot-row"><div>9:30 AM</div><div>Sofia Bennett · Follow-up consultation</div><div>Phone</div><div><span class="badge b-green">Confirmed</span></div></div>
+          <div class="slot-row"><div>11:00 AM</div><div>Calder Roofing · Estimate request</div><div>Web chat</div><div><span class="badge b-gold">Pending intake</span></div></div>
+          <div class="slot-row"><div>2:15 PM</div><div>Ari Monroe · First-time appointment</div><div>SMS</div><div><span class="badge b-indigo">Booked by AI</span></div></div>
+          <div class="slot-row"><div>5:30 PM</div><div>Lumen Dental · Reschedule call</div><div>Voice</div><div><span class="badge b-cyan">Needs review</span></div></div>
+          <div class="slot-row"><div>6:15 PM</div><div>Jordan Vale · Strategy session</div><div>Voice</div><div><span class="badge b-pink">New lead</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card pad">
+      <div class="section-head">
+        <div>
+          <h3>Business workflow automations included in the concept</h3>
+          <p>Examples of the kind of fixed-scope deliverables this style of opportunity can emphasize.</p>
+        </div>
+        <span class="badge b-gold">Workflow automation</span>
+      </div>
+
+      <div class="tasks">
+        <div class="task">
+          <div>
+            <h4>Lead capture + smart fallback</h4>
+            <p>If no booking is completed, the system still captures contact info, summarizes intent, and creates a callback task with urgency and context.</p>
+          </div>
+          <span class="badge b-red">Recovery flow</span>
+        </div>
+        <div class="task">
+          <div>
+            <h4>Appointment confirmations and reminders</h4>
+            <p>Trigger SMS or email confirmations, pre-visit instructions, day-before reminders, and quick replies for reschedule or cancellation actions.</p>
+          </div>
+          <span class="badge b-green">Retention</span>
+        </div>
+        <div class="task">
+          <div>
+            <h4>Internal team notifications</h4>
+            <p>New qualified leads can push into CRM, dispatch board, shared inbox, or team chat with structured notes rather than raw call transcripts.</p>
+          </div>
+          <span class="badge b-cyan">Ops sync</span>
+        </div>
+        <div class="task">
+          <div>
+            <h4>Owner reporting</h4>
+            <p>Summaries can roll up weekly call volume, bookings, missed-call recovery, common questions, and conversion trends for continuous improvement.</p>
+          </div>
+          <span class="badge b-indigo">Analytics</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">Designed as a polished one-file static demo for an AI receptionist, lead qualification, booking automation, and service-business workflow concept.</p>
+  </div>
+</body>
+</html>

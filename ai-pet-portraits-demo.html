@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Pet Portrait Studio Demo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(17, 24, 39, 0.78);
+      --panel-2: rgba(15, 23, 42, 0.92);
+      --line: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #a855f7;
+      --accent-2: #22d3ee;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --pink: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(168,85,247,0.28), transparent 30%),
+        radial-gradient(circle at top right, rgba(34,211,238,0.18), transparent 28%),
+        linear-gradient(180deg, #060816 0%, #0b1020 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 28px; }
+    .disclaimer {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.35);
+      backdrop-filter: blur(16px);
+    }
+    .hero-copy { padding: 34px; }
+    .badge {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(168,85,247,0.14);
+      color: #e9d5ff;
+      border: 1px solid rgba(168,85,247,0.35);
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.05; margin: 0 0 14px; }
+    .gradient { background: linear-gradient(135deg, #ffffff 25%, #d8b4fe 55%, #67e8f9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 62ch; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+    .stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .stat strong { display: block; font-size: 1.5rem; }
+    .stat span { color: var(--muted); font-size: 0.9rem; }
+    .preview { padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+    .upload-card, .result-card, .queue-item, .pill, .step, .feature, .testimonial {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .upload-card { padding: 18px; }
+    .upload-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .pill { display: inline-flex; padding: 6px 10px; font-size: 0.8rem; color: #bbf7d0; border-color: rgba(52,211,153,0.28); }
+    .pet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pet-photo, .pet-render {
+      min-height: 180px;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .pet-photo {
+      background: linear-gradient(180deg, rgba(34,197,94,0.18), rgba(59,130,246,0.18)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="%23212c44"/><circle cx="280" cy="155" r="80" fill="%23c084fc" opacity="0.55"/><circle cx="330" cy="140" r="16" fill="white" opacity="0.85"/><circle cx="260" cy="140" r="16" fill="white" opacity="0.85"/><path d="M220 110 L180 60 L245 92" fill="%23f9a8d4" opacity="0.9"/><path d="M340 110 L380 60 L315 92" fill="%23f9a8d4" opacity="0.9"/><ellipse cx="295" cy="190" rx="50" ry="35" fill="%23fde68a" opacity="0.9"/><circle cx="295" cy="180" r="10" fill="%23111827"/><path d="M280 198 Q295 212 310 198" stroke="%23111827" stroke-width="5" fill="none" stroke-linecap="round"/></svg>') center/cover;
+    }
+    .pet-render {
+      background: linear-gradient(160deg, rgba(168,85,247,0.48), rgba(34,211,238,0.22)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="%2313152a"/><circle cx="310" cy="145" r="88" fill="%23fde68a" opacity="0.22"/><circle cx="310" cy="145" r="72" fill="%23ffffff" opacity="0.11"/><path d="M250 90 L210 40 L275 72" fill="%23f472b6" opacity="0.8"/><path d="M370 90 L410 40 L345 72" fill="%23f472b6" opacity="0.8"/><circle cx="285" cy="145" r="10" fill="white" opacity="0.95"/><circle cx="335" cy="145" r="10" fill="white" opacity="0.95"/><ellipse cx="310" cy="190" rx="42" ry="28" fill="%23f59e0b" opacity="0.9"/><path d="M285 205 Q310 225 335 205" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="160" y="265" width="300" height="60" rx="16" fill="%23ffffff" opacity="0.1"/></svg>') center/cover;
+    }
+    .label {
+      position: absolute; left: 12px; top: 12px;
+      background: rgba(15,23,42,0.74); padding: 7px 10px; border-radius: 999px; font-size: 0.8rem;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .result-card { padding: 16px; }
+    .queue-item { padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .mini { color: var(--muted); font-size: 0.9rem; }
+    .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 10px; }
+    .bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .grid-3 { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .section-card { padding: 26px; }
+    .section-card h2 { margin-top: 0; margin-bottom: 8px; font-size: 1.35rem; }
+    .section-card p { color: var(--muted); margin-top: 0; }
+    .step-list, .feature-list, .testimonial-list { display: grid; gap: 14px; margin-top: 18px; }
+    .step, .feature, .testimonial { padding: 16px; }
+    .step strong, .feature strong { display: block; margin-bottom: 6px; }
+    .workflow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+    .workflow .step { min-height: 150px; }
+    .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+    .price-card {
+      padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+    }
+    .price { font-size: 2rem; font-weight: 800; margin: 10px 0; }
+    .tag { color: var(--good); font-weight: 700; font-size: 0.85rem; }
+    .cta {
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      padding: 24px 28px; border-radius: 24px; background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(34,211,238,0.15));
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .cta button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: white;
+      padding: 14px 18px; border-radius: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(34,211,238,0.18);
+    }
+    @media (max-width: 1000px) {
+      .hero, .grid-3, .workflow, .pricing { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .cta { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="disclaimer">Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.</div>
+
+    <section class="hero">
+      <div class="glass hero-copy">
+        <div class="badge">🐾 AI Image Generator for Custom Pet Portraits</div>
+        <h1>Turn customer pet photos into <span class="gradient">premium-ready portrait art</span> in minutes.</h1>
+        <p class="lead">This client-facing demo shows the ideal workflow for a pet portrait business: photo intake, style selection, AI generation, proof approval, upsells, and fulfillment-ready output for canvas, framed prints, or digital downloads.</p>
+        <div class="hero-stats">
+          <div class="stat"><strong>4.8x</strong><span>faster concept turnaround</span></div>
+          <div class="stat"><strong>+32%</strong><span>higher AOV with framed + bundle upsells</span></div>
+          <div class="stat"><strong>91%</strong><span>orders approved on first proof</span></div>
+        </div>
+      </div>
+      <div class="glass preview">
+        <div class="upload-card">
+          <div class="upload-top">
+            <strong>Portrait Generation Queue</strong>
+            <span class="pill">Live demo snapshot</span>
+          </div>
+          <div class="pet-grid">
+            <div class="pet-photo"><span class="label">Source photo · Milo · Golden doodle</span></div>
+            <div class="pet-render"><span class="label">AI result · Royal renaissance style</span></div>
+          </div>
+        </div>
+        <div class="result-card">
+          <strong>Client Request</strong>
+          <div class="mini">“Make him look noble but still playful. We want navy tones for our hallway wall.”</div>
+          <div class="bar"><div style="width: 87%"></div></div>
+          <div class="mini">Prompt assembly, face preservation, and upscale pass complete</div>
+        </div>
+        <div class="queue-item"><div><strong>Proof #PP-2041</strong><div class="mini">2 styles generated · 1 selected · ready for print mockup</div></div><strong style="color: var(--good);">Ready</strong></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="glass section-card">
+        <h2>Business workflow</h2>
+        <p>What the client actually buys is not just “AI art” — it is a smooth order pipeline with fewer revisions and better upsell presentation.</p>
+        <div class="step-list">
+          <div class="step"><strong>1. Intake form + upload QA</strong><span class="mini">Checks lighting, face visibility, crop, breed details, and preferred style before generation starts.</span></div>
+          <div class="step"><strong>2. Prompt templating</strong><span class="mini">Transforms customer notes into production prompts with consistent art direction and brand-safe formatting.</span></div>
+          <div class="step"><strong>3. Proof review</strong><span class="mini">Delivers side-by-side concepts with one-click approval, revision request, and framing upsells.</span></div>
+          <div class="step"><strong>4. Fulfillment handoff</strong><span class="mini">Exports print-ready files for canvas, poster, or digital download with order metadata attached.</span></div>
+        </div>
+      </div>
+
+      <div class="glass section-card">
+        <h2>What the end customer sees</h2>
+        <div class="feature-list">
+          <div class="feature"><strong>Style chooser</strong><span class="mini">Royal portrait, watercolor, minimalist line art, fantasy armor, holiday gift theme.</span></div>
+          <div class="feature"><strong>Instant confidence builders</strong><span class="mini">Expected turnaround, print sizes, gift packaging, and “how it will look on your wall” mockups.</span></div>
+          <div class="feature"><strong>Smart upsells</strong><span class="mini">Second pet discount, matching couple portraits, memorial edition, and premium frame upgrades.</span></div>
+        </div>
+      </div>
+
+      <div class="glass section-card">
+        <h2>Client impact</h2>
+        <div class="feature-list">
+          <div class="feature"><strong>Less manual back-and-forth</strong><span class="mini">Standardized prompts and proofing reduce custom design effort per order.</span></div>
+          <div class="feature"><strong>More premium perceived value</strong><span class="mini">Luxury presentation justifies higher-ticket portrait packages.</span></div>
+          <div class="feature"><strong>Scales seasonal demand</strong><span class="mini">Great for holiday rushes, gifting campaigns, and influencer-led pet drops.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass section-card" style="margin-bottom:24px;">
+      <h2>Example customer journey</h2>
+      <p>Designed to make the ordering experience feel premium, emotionally resonant, and fast.</p>
+      <div class="workflow">
+        <div class="step"><strong>Upload</strong><span class="mini">Customer submits pet photo and chooses “Renaissance portrait” with navy palette.</span></div>
+        <div class="step"><strong>Generate</strong><span class="mini">AI creates multiple portrait proofs while preserving facial markings and pose personality.</span></div>
+        <div class="step"><strong>Approve</strong><span class="mini">Customer selects favorite proof and adds a walnut frame + gift wrap.</span></div>
+        <div class="step"><strong>Print</strong><span class="mini">Production-ready export goes to POD partner or in-house print queue.</span></div>
+      </div>
+    </section>
+
+    <section class="glass section-card" style="margin-bottom:24px;">
+      <h2>Offer structure this supports</h2>
+      <div class="pricing">
+        <div class="price-card">
+          <div class="tag">Starter digital</div>
+          <div class="price">$49</div>
+          <div class="mini">Single pet, one style, high-res digital delivery.</div>
+        </div>
+        <div class="price-card">
+          <div class="tag">Best seller</div>
+          <div class="price">$119</div>
+          <div class="mini">Two proofs, framed print mockup, print-ready export, optional rush delivery.</div>
+        </div>
+        <div class="price-card">
+          <div class="tag">Gift bundle</div>
+          <div class="price">$189</div>
+          <div class="mini">Portrait + canvas + matching digital file + holiday packaging.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2 style="margin:0 0 8px;">Why this demo matters</h2>
+        <div class="mini">Shows a believable premium pet portrait business flow with emotional storytelling, proofing UX, and clear revenue levers.</div>
+      </div>
+      <button>Generate Premium Portrait Demo</button>
+    </section>
+  </div>
+</body>
+</html>

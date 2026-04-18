@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify AI Composition for POD Demo</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(9, 20, 38, 0.9);
+      --line: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #9fb0c7;
+      --accent: #38bdf8;
+      --accent2: #60a5fa;
+      --green: #22c55e;
+      --violet: #8b5cf6;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, rgba(56,189,248,0.18), transparent 28%), linear-gradient(180deg, #030712 0%, #07111f 100%);
+      color: var(--text);
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 28px; }
+    .disclaimer {
+      border: 1px solid rgba(245,158,11,0.35);
+      background: rgba(245,158,11,0.1);
+      color: #fde68a;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.3);
+    }
+    .hero-copy { padding: 34px; }
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(96,165,250,0.14);
+      border: 1px solid rgba(96,165,250,0.28);
+      color: #bfdbfe;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 14px; font-size: clamp(2.1rem, 4vw, 4rem); line-height: 1.03; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 64ch; }
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+    .metric {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+    }
+    .metric strong { display: block; font-size: 1.55rem; }
+    .metric span { color: var(--muted); font-size: 0.9rem; }
+    .mockup { padding: 24px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .status { padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(34,197,94,0.3); color: #bbf7d0; background: rgba(34,197,94,0.08); font-size: 0.82rem; }
+    .canvas {
+      display:grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .asset, .composed, .mini-card, .row, .workflow-step, .impact-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+    }
+    .asset, .composed { min-height: 240px; position: relative; overflow: hidden; }
+    .asset {
+      background: linear-gradient(180deg, rgba(56,189,248,0.16), rgba(139,92,246,0.12)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500"><rect width="100%" height="100%" fill="%2313182b"/><rect x="120" y="95" width="170" height="240" rx="28" fill="%23ffffff" opacity="0.08"/><rect x="170" y="135" width="70" height="160" rx="18" fill="%2360a5fa" opacity="0.8"/><rect x="390" y="110" width="180" height="210" rx="24" fill="%23f8fafc" opacity="0.12"/><circle cx="480" cy="170" r="42" fill="%238b5cf6" opacity="0.85"/><rect x="435" y="235" width="90" height="20" rx="8" fill="white" opacity="0.8"/></svg>') center/cover;
+    }
+    .composed {
+      background: linear-gradient(180deg, rgba(59,130,246,0.18), rgba(245,158,11,0.1)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500"><rect width="100%" height="100%" fill="%230c1424"/><rect width="100%" height="220" fill="%23e0f2fe" opacity="0.95"/><rect y="220" width="100%" height="280" fill="%23d1d5db" opacity="0.7"/><ellipse cx="460" cy="338" rx="155" ry="52" fill="black" opacity="0.18"/><rect x="350" y="175" width="190" height="220" rx="22" fill="white" opacity="0.92"/><rect x="392" y="220" width="104" height="126" rx="12" fill="%2360a5fa" opacity="0.9"/><circle cx="445" cy="238" r="28" fill="%238b5cf6" opacity="0.9"/><rect x="365" y="94" width="255" height="18" rx="9" fill="white" opacity="0.58"/><rect x="365" y="120" width="180" height="16" rx="8" fill="white" opacity="0.38"/></svg>') center/cover;
+    }
+    .label { position:absolute; top:12px; left:12px; padding:7px 10px; border-radius:999px; background:rgba(7,17,31,0.78); border:1px solid rgba(255,255,255,0.12); font-size:0.82rem; }
+    .mini-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mini-card { padding: 14px; }
+    .small { color: var(--muted); font-size: 0.9rem; }
+    .layout { display:grid; grid-template-columns: 1.2fr 0.8fr; gap:24px; margin-bottom:24px; }
+    .section { padding: 26px; }
+    .section h2 { margin: 0 0 8px; font-size: 1.4rem; }
+    .section p { color: var(--muted); margin: 0; }
+    .rows { display:grid; gap: 12px; margin-top:18px; }
+    .row { padding: 16px; display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+    .workflow { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-top:18px; }
+    .workflow-step { padding:16px; min-height:150px; }
+    .workflow-step strong { display:block; margin-bottom:8px; }
+    .impact-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:18px; }
+    .impact-card { padding:16px; }
+    .impact-card strong { display:block; font-size:1.2rem; margin-bottom:6px; }
+    .foot-cta {
+      padding: 24px 26px;
+      display:flex; justify-content:space-between; align-items:center; gap:20px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(139,92,246,0.14));
+      border:1px solid var(--line); border-radius:22px;
+    }
+    .btn { background: linear-gradient(135deg, var(--accent), var(--violet)); color:white; border:none; border-radius:14px; padding:14px 18px; font-weight:700; }
+    @media (max-width: 1024px) {
+      .hero, .layout, .canvas, .workflow, .impact-grid, .highlights, .mini-grid { grid-template-columns: 1fr; }
+      .foot-cta { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="disclaimer">Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.</div>
+
+    <section class="hero">
+      <div class="panel hero-copy">
+        <div class="badge">Custom Shopify Integration: AI-Based Image Composition for Print-on-Demand (POD)</div>
+        <h1>Compose marketplace-ready product images <span style="background:linear-gradient(135deg,#fff,#93c5fd,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">directly from Shopify data</span>.</h1>
+        <p class="lead">This demo presents a premium Shopify-to-image pipeline for POD stores: detect a new or updated product, pull art assets + variant metadata, place the design into lifestyle/product templates, generate polished compositions, and sync approved images back into the catalog automatically.</p>
+        <div class="highlights">
+          <div class="metric"><strong>80%</strong><span>fewer manual mockup tasks</span></div>
+          <div class="metric"><strong>2.7x</strong><span>faster product publish cycle</span></div>
+          <div class="metric"><strong>+18%</strong><span>CTR uplift from stronger visuals</span></div>
+        </div>
+      </div>
+
+      <div class="panel mockup">
+        <div class="topbar"><strong>Product composition preview</strong><span class="status">Shopify webhook → AI compose → publish</span></div>
+        <div class="canvas">
+          <div class="asset"><div class="label">Source assets · SKU POD-8842</div></div>
+          <div class="composed"><div class="label">Generated hero image for PDP + ads</div></div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-card"><strong>Input</strong><div class="small">Artwork PNG, product type, colorway, target template, placement rules.</div></div>
+          <div class="mini-card"><strong>Engine</strong><div class="small">Auto masking, perspective fit, shadow blending, room-scene selection.</div></div>
+          <div class="mini-card"><strong>Output</strong><div class="small">Optimized listing images sized for Shopify, Meta ads, and email campaigns.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel section">
+        <h2>Core workflow shown in this demo</h2>
+        <p>Built for a POD business that wants every new design to become polished product imagery without waiting on manual Photoshop work.</p>
+        <div class="workflow">
+          <div class="workflow-step"><strong>1. Product event</strong><span class="small">A new design or variant is created in Shopify. Metadata triggers composition rules by product family.</span></div>
+          <div class="workflow-step"><strong>2. Asset normalization</strong><span class="small">The integration cleans transparent backgrounds, reads placement zones, and validates file quality.</span></div>
+          <div class="workflow-step"><strong>3. AI composition</strong><span class="small">Artwork is inserted into matching mockup scenes with realistic scale, lighting, and surface blending.</span></div>
+          <div class="workflow-step"><strong>4. Catalog sync</strong><span class="small">Approved images flow back into Shopify product media and campaign folders automatically.</span></div>
+        </div>
+      </div>
+
+      <div class="panel section">
+        <h2>Client-side value</h2>
+        <div class="rows">
+          <div class="row"><div><strong>SKU-ready automation</strong><div class="small">Supports large product catalogs, multiple templates, and variant-specific outputs.</div></div><strong style="color:var(--green);">Scale</strong></div>
+          <div class="row"><div><strong>Consistent brand aesthetic</strong><div class="small">Scene packs and composition rules keep every listing image visually aligned.</div></div><strong style="color:var(--accent);">Brand</strong></div>
+          <div class="row"><div><strong>Faster merchandising</strong><div class="small">Marketing can launch hero images and lifestyle scenes immediately after artwork upload.</div></div><strong style="color:var(--gold);">Speed</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section" style="margin-bottom:24px;">
+      <h2>Example automation dashboard</h2>
+      <p>Believable operational signals an Upwork client would care about when reviewing this job.</p>
+      <div class="rows">
+        <div class="row"><div><strong>Recent sync · Coastal Horizon Poster</strong><div class="small">4 variants composed, 4 listing images published, 8 ad creatives queued.</div></div><strong style="color:var(--green);">Completed</strong></div>
+        <div class="row"><div><strong>Quality review · Monogram Travel Mug</strong><div class="small">Background clash detected on sand variant, auto-routed to alternate scene pack.</div></div><strong style="color:#fde68a;">Adjusted</strong></div>
+        <div class="row"><div><strong>Pending batch · Spring Botanical Tote Collection</strong><div class="small">23 SKUs awaiting generation with gendered lifestyle scene variants.</div></div><strong style="color:#bfdbfe;">Queued</strong></div>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-card"><strong>1,240</strong><div class="small">compositions generated this month</div></div>
+        <div class="impact-card"><strong>11 min</strong><div class="small">average time from upload to ready-to-publish media</div></div>
+        <div class="impact-card"><strong>96%</strong><div class="small">images published without manual intervention</div></div>
+      </div>
+    </section>
+
+    <section class="foot-cta">
+      <div>
+        <h2 style="margin:0 0 8px;">Why this is persuasive for the client</h2>
+        <div class="small">It demonstrates Shopify integration logic, POD asset handling, AI image composition, and measurable business outcomes in one polished static experience.</div>
+      </div>
+      <button class="btn">Preview Shopify Composition Flow</button>
+    </section>
+  </div>
+</body>
+</html>

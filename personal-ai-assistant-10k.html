@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive AI Assistant Agent — Slack → Web Automation + Voice Calls</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-soft: rgba(10, 22, 40, 0.78);
+      --panel: rgba(13, 27, 49, 0.76);
+      --panel-strong: rgba(12, 24, 44, 0.95);
+      --line: rgba(147, 197, 253, 0.16);
+      --text: #edf4ff;
+      --muted: #9fb2cc;
+      --blue: #5ba6ff;
+      --cyan: #69f0ff;
+      --violet: #a98cff;
+      --green: #5ef0b2;
+      --amber: #ffd56a;
+      --red: #ff8181;
+      --shadow: 0 24px 80px rgba(2, 8, 23, 0.45);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --max: 1440px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(91,166,255,0.18), transparent 26%),
+        radial-gradient(circle at 88% 18%, rgba(169,140,255,0.18), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(105,240,255,0.12), transparent 32%),
+        linear-gradient(180deg, #07111f 0%, #091526 42%, #06101c 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 82%);
+      opacity: 0.35;
+    }
+
+    .shell { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(6, 14, 25, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(91,166,255,0.24), rgba(169,140,255,0.24));
+      border: 1px solid rgba(255,255,255,0.14);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 35px rgba(91,166,255,0.18);
+      font-size: 20px;
+    }
+
+    .brand h1 { font-size: 1rem; letter-spacing: 0.02em; }
+    .brand p { color: var(--muted); font-size: 0.84rem; margin-top: 3px; }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.87rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 14px;
+      border-radius: 999px;
+      transition: 0.25s ease;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .nav-links a:hover { color: var(--text); border-color: rgba(105,240,255,0.38); transform: translateY(-1px); }
+
+    .hero {
+      padding: 52px 0 22px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy, .hero-side, .panel, .impact-card, .workflow-card, .security-card, .timeline-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy { padding: 34px; }
+    .hero-copy::after, .hero-side::after, .panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -65% auto;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(91,166,255,0.16), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(105,240,255,0.08);
+      border: 1px solid rgba(105,240,255,0.18);
+      color: #d8f7ff;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px rgba(94,240,178,0.8);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    h2.hero-title {
+      font-size: clamp(2.5rem, 5vw, 4.7rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      max-width: 760px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(90deg, #fff 10%, #a8d8ff 50%, #d8c9ff 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      max-width: 720px;
+      font-size: 1.06rem;
+      margin: 20px 0 26px;
+      line-height: 1.75;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      color: #07111f;
+      background: linear-gradient(90deg, #d8f8ff, #78c0ff 55%, #b89cff);
+      box-shadow: 0 18px 40px rgba(91,166,255,0.24);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .metric span { color: var(--muted); font-size: 0.88rem; }
+
+    .hero-side {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .mini-kpi {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(94,240,178,0.1);
+      border: 1px solid rgba(94,240,178,0.18);
+      color: #d6ffe8;
+      font-size: 0.82rem;
+    }
+
+    .command-center {
+      border-radius: 22px;
+      background: rgba(5, 11, 22, 0.72);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 18px;
+    }
+
+    .terminal-bar, .window-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .window-bar i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .window-bar i:nth-child(1) { background: #ff6b6b; }
+    .window-bar i:nth-child(2) { background: #ffd166; }
+    .window-bar i:nth-child(3) { background: #5ef0b2; }
+
+    .slack-thread {
+      display: grid;
+      gap: 12px;
+    }
+
+    .msg {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #08101d;
+      background: linear-gradient(135deg, #b5dcff, #84beff);
+    }
+
+    .avatar.ai { background: linear-gradient(135deg, #dbd0ff, #86f2ff); }
+    .bubble {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 14px 15px;
+    }
+
+    .bubble .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .bubble p { line-height: 1.7; color: #f1f6ff; }
+
+    .bubble .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      border: 1px solid rgba(255,255,255,0.09);
+      color: #d6e5f8;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .disclaimer {
+      margin: 18px 0 8px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 213, 106, 0.2);
+      background: linear-gradient(90deg, rgba(255,213,106,0.08), rgba(255,255,255,0.02));
+      color: #f7e7b3;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin: 28px 0 18px;
+    }
+
+    .section-head h3 {
+      font-size: clamp(1.7rem, 2.5vw, 2.5rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .section-head p { color: var(--muted); max-width: 740px; }
+
+    .badge {
+      color: #dff9ff;
+      background: rgba(105,240,255,0.08);
+      border: 1px solid rgba(105,240,255,0.18);
+      padding: 10px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 0.82rem;
+    }
+
+    .grid-3, .grid-2, .impact-grid { display: grid; gap: 18px; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .impact-grid { grid-template-columns: repeat(4, 1fr); }
+
+    .panel { padding: 22px; }
+    .panel h4, .workflow-card h4, .security-card h4, .timeline-card h4, .impact-card h4 {
+      font-size: 1.08rem;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtle { color: var(--muted); }
+
+    .process-list, .approval-steps, .call-points, .audit-list, .risk-list, .workflow-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-item {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .list-item strong { display: block; margin-bottom: 6px; }
+    .list-item span, .list-item p { color: var(--muted); line-height: 1.65; font-size: 0.94rem; }
+
+    .status-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .status {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .status.green { background: rgba(94,240,178,0.12); color: #cbffe5; border: 1px solid rgba(94,240,178,0.18); }
+    .status.blue { background: rgba(91,166,255,0.12); color: #d8eaff; border: 1px solid rgba(91,166,255,0.18); }
+    .status.amber { background: rgba(255,213,106,0.12); color: #ffebb8; border: 1px solid rgba(255,213,106,0.18); }
+    .status.red { background: rgba(255,129,129,0.12); color: #ffd6d6; border: 1px solid rgba(255,129,129,0.18); }
+
+    .approval-flow {
+      display: grid;
+      gap: 12px;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .approval-flow::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(105,240,255,0.5), rgba(169,140,255,0.35));
+    }
+
+    .step {
+      position: relative;
+      padding: 14px 16px 14px 18px;
+      margin-left: 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      left: -19px;
+      top: 18px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #08101d;
+      background: linear-gradient(180deg, #8ceaff, #9f8cff);
+      box-shadow: 0 0 0 4px rgba(105,240,255,0.08);
+    }
+
+    .step strong { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .step span { color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+
+    .voice-console {
+      background: linear-gradient(180deg, rgba(7,14,25,0.95), rgba(12,23,40,0.94));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .voice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .call-wave {
+      display: flex;
+      align-items: end;
+      gap: 5px;
+      height: 52px;
+    }
+
+    .call-wave span {
+      width: 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #7de8ff, #8f7fff);
+      animation: wave 1.2s ease-in-out infinite;
+    }
+
+    .call-wave span:nth-child(1) { height: 16px; animation-delay: 0s; }
+    .call-wave span:nth-child(2) { height: 28px; animation-delay: .12s; }
+    .call-wave span:nth-child(3) { height: 40px; animation-delay: .24s; }
+    .call-wave span:nth-child(4) { height: 24px; animation-delay: .36s; }
+    .call-wave span:nth-child(5) { height: 36px; animation-delay: .48s; }
+    .call-wave span:nth-child(6) { height: 20px; animation-delay: .6s; }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(.72); opacity: .66; }
+      50% { transform: scaleY(1.12); opacity: 1; }
+    }
+
+    .transcript {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .transcript .line {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .transcript .line:last-child { border-bottom: 0; }
+    .speaker { color: #d8eaff; font-weight: 700; }
+    .transcript p { color: var(--muted); line-height: 1.7; }
+
+    .workflow-card, .security-card, .timeline-card, .impact-card { padding: 22px; }
+
+    .workflow-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(91,166,255,0.18), rgba(169,140,255,0.2));
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 1.2rem;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .score {
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .score strong { display: block; font-size: 1.35rem; margin-bottom: 5px; }
+    .score span { color: var(--muted); font-size: 0.88rem; }
+
+    .audit-list .list-item { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+    .audit-list .left strong { margin-bottom: 4px; }
+    .time { color: #d1ddf0; font-size: 0.8rem; white-space: nowrap; }
+
+    .risk-meter {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .meter-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 24%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #5ef0b2, #7ee1ff);
+      box-shadow: 0 0 22px rgba(94,240,178,0.25);
+    }
+
+    .impact-card {
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .impact-number {
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.05em;
+      margin: 8px 0;
+    }
+
+    .footer {
+      padding: 30px 0 60px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 32px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1160px) {
+      .hero, .grid-2, .grid-3, .impact-grid { grid-template-columns: 1fr; }
+      .metric-strip, .scoreboard { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .shell { width: min(var(--max), calc(100% - 20px)); }
+      .hero-copy, .hero-side, .panel, .workflow-card, .security-card, .timeline-card, .impact-card { border-radius: 22px; }
+      .nav { align-items: start; flex-direction: column; }
+      .nav-links { justify-content: flex-start; }
+      h2.hero-title { font-size: 2.25rem; }
+      .metric-strip, .scoreboard { grid-template-columns: 1fr; }
+      .section-head { flex-direction: column; align-items: start; }
+      .transcript .line { grid-template-columns: 1fr; }
+      .audit-list .list-item { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="shell nav">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <h1>Executive Personal AI Assistant</h1>
+          <p>Premium static demo for Slack → web automation + voice operations</p>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#command-center">Slack Ops</a>
+        <a href="#automation">Automation</a>
+        <a href="#voice">Voice Calls</a>
+        <a href="#workflows">Workflows</a>
+        <a href="#audit">Audit Trail</a>
+        <a href="#impact">Business Impact</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <section class="hero reveal">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span> Client-facing premium concept demo</div>
+        <h2 class="hero-title"><span>A personal AI assistant agent</span> for executives, operators, and high-trust service workflows.</h2>
+        <p class="hero-sub">
+          A polished concept for an enterprise-grade assistant that receives tasks in Slack, performs guarded browser automation, handles voice calls, completes bookings and purchases, and records every action with approvals, receipts, and audit-ready logs.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#command-center">View live workflow surfaces</a>
+          <a class="btn btn-secondary" href="#impact">See ROI snapshot</a>
+        </div>
+        <div class="metric-strip">
+          <div class="metric"><strong>83%</strong><span>Routine executive requests automated end-to-end</span></div>
+          <div class="metric"><strong>&lt; 3 min</strong><span>Median approval-to-execution turnaround</span></div>
+          <div class="metric"><strong>24/7</strong><span>Coverage across Slack, browser tasks, and voice</span></div>
+          <div class="metric"><strong>100%</strong><span>Traceable actions with approvals and evidence</span></div>
+        </div>
+      </div>
+
+      <aside class="hero-side">
+        <div class="side-head">
+          <div>
+            <div class="subtle" style="font-size:.82rem; text-transform:uppercase; letter-spacing:.08em;">Executive operations cockpit</div>
+            <h3 style="font-size:1.25rem; margin-top:4px;">Live system posture</h3>
+          </div>
+          <div class="mini-kpi">All systems within policy</div>
+        </div>
+
+        <div class="command-center">
+          <div class="window-bar"><i></i><i></i><i></i></div>
+          <div class="slack-thread">
+            <div class="msg">
+              <div class="avatar">EC</div>
+              <div class="bubble">
+                <div class="meta">Elena Carter · Chief of Staff · 09:12</div>
+                <p>@Aide book a same-day private dining table for 6 in SF near Nob Hill, reorder executive car for 7:30 PM pickup, and call the restaurant if no online inventory appears.</p>
+                <div class="tag-row">
+                  <span class="tag">Slack intake</span>
+                  <span class="tag">Multi-step task plan</span>
+                  <span class="tag">Approval required &gt; $500</span>
+                </div>
+              </div>
+            </div>
+            <div class="msg">
+              <div class="avatar ai">AI</div>
+              <div class="bubble">
+                <div class="meta">Aide Agent · Action plan generated · 09:12</div>
+                <p>I found 3 restaurant options, 2 chauffeur vendors, and one timing conflict with the original calendar hold. Draft plan prepared with confidence scores, policy checks, and approval gates before any payment event.</p>
+                <div class="tag-row">
+                  <span class="tag">3 candidate reservations</span>
+                  <span class="tag">2 browser sessions staged</span>
+                  <span class="tag">1 outbound voice fallback</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer">Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.</div>
+      </aside>
+    </section>
+
+    <section id="command-center" class="reveal">
+      <div class="section-head">
+        <div>
+          <h3>Slack command center</h3>
+          <p>A premium operator interface for receiving requests, generating action plans, orchestrating agents, and surfacing approvals before sensitive steps are executed.</p>
+        </div>
+        <div class="badge">Natural language → structured actions → human-approved execution</div>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel">
+          <h4>Task interpretation layer</h4>
+          <div class="process-list">
+            <div class="list-item">
+              <strong>Intent decomposition</strong>
+              <span>Splits a single Slack request into reservations, order management, payments, call escalation, and follow-up confirmation streams.</span>
+            </div>
+            <div class="list-item">
+              <strong>Priority + context enrichment</strong>
+              <span>Pulls preferred vendors, budget policy, calendar constraints, guest count, travel profile, and historical preferences into one working memory.</span>
+            </div>
+            <div class="list-item">
+              <strong>Executive response drafting</strong>
+              <span>Returns a concise Slack-ready summary with recommended options, risk notes, and one-click approval controls.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h4>Live queue snapshot</h4>
+          <div class="process-list">
+            <div class="list-item">
+              <strong>09:12 · Dining reservation</strong>
+              <span>Waiting for approval on option #2: Maison Verre tasting menu, 7:45 PM, private alcove seating.</span>
+              <div class="status-row"><span class="status amber">Awaiting approval</span><span class="status blue">Budget impact $640</span></div>
+            </div>
+            <div class="list-item">
+              <strong>09:18 · Executive car reorder</strong>
+              <span>Secondary vendor selected after surge pricing rule breach on the primary provider.</span>
+              <div class="status-row"><span class="status green">Policy compliant</span><span class="status blue">Browser automation staged</span></div>
+            </div>
+            <div class="list-item">
+              <strong>09:21 · Vendor callback escalation</strong>
+              <span>Voice agent prepared to call for verbal confirmation if reservation inventory remains unavailable online.</span>
+              <div class="status-row"><span class="status green">Fallback ready</span><span class="status blue">Transcript enabled</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h4>Approval posture</h4>
+          <div class="scoreboard">
+            <div class="score"><strong>12</strong><span>Open tasks in executive queue</span></div>
+            <div class="score"><strong>4</strong><span>Items waiting on human confirmation</span></div>
+            <div class="score"><strong>97.8%</strong><span>Policy match confidence</span></div>
+            <div class="score"><strong>18 sec</strong><span>Average Slack acknowledgment time</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="automation" class="reveal">
+      <div class="section-head">
+        <div>
+          <h3>Web automation with approval checkpoints</h3>
+          <p>Guardrails are first-class: the assistant can browse, fill forms, compare options, and prepare transactions, but waits at the right moments for user approval, budget confirmation, or secure credential injection.</p>
+        </div>
+        <div class="badge">Human-in-the-loop for payments, identity, and irreversible actions</div>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel">
+          <h4>Reservation / purchase approval flow</h4>
+          <div class="approval-flow">
+            <div class="step">
+              <strong><span>1. Discovery and screening</span><span class="status blue">Automated</span></strong>
+              <span>Agent searches approved vendors, filters inventory, cross-checks preferences, and removes low-confidence options.</span>
+            </div>
+            <div class="step">
+              <strong><span>2. Draft execution package</span><span class="status blue">Prepared</span></strong>
+              <span>Creates a proposed booking or purchase package with pricing, cancellation policy, ETA, screenshots, and fallback alternatives.</span>
+            </div>
+            <div class="step">
+              <strong><span>3. Slack approval request</span><span class="status amber">Required</span></strong>
+              <span>Posts interactive summary: approve, revise budget, request callback, or delegate to assistant team member.</span>
+            </div>
+            <div class="step">
+              <strong><span>4. Controlled transaction completion</span><span class="status green">Executed</span></strong>
+              <span>Completes the browser flow only after approval; stores confirmation IDs, receipts, and final evidence packet.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h4>Approval UX example</h4>
+          <div class="approval-steps">
+            <div class="list-item">
+              <strong>Recommended action</strong>
+              <p>Reserve Maison Verre · 6 guests · 7:45 PM · $640 estimated total · chauffeur pickup shifted to 7:20 PM to protect arrival buffer.</p>
+              <div class="status-row">
+                <span class="status green">Confidence 94%</span>
+                <span class="status amber">Spend exceeds default by $140</span>
+                <span class="status blue">Calendar conflict resolved</span>
+              </div>
+            </div>
+            <div class="list-item">
+              <strong>One-tap decision controls</strong>
+              <span>Approve as-is · Approve with budget ceiling · Ask AI to call and negotiate · Show cheaper options · Forward to EA.</span>
+            </div>
+            <div class="list-item">
+              <strong>Execution evidence</strong>
+              <span>Attached screenshots, DOM event log, vendor policy summary, and exact fields used during submission.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="voice" class="reveal">
+      <div class="section-head">
+        <div>
+          <h3>Voice calling module</h3>
+          <p>When the browser hits dead ends, the assistant escalates gracefully to voice: calling restaurants, service providers, or operations contacts with scripted objectives, live transcription, and post-call summaries back to Slack.</p>
+        </div>
+        <div class="badge">Voice fallback for inventory checks, confirmations, and exception handling</div>
+      </div>
+
+      <div class="grid-2">
+        <article class="panel">
+          <div class="voice-console">
+            <div class="voice-top">
+              <div>
+                <div class="subtle" style="text-transform:uppercase; letter-spacing:.08em; font-size:.78rem;">Active call automation</div>
+                <h4 style="margin-top:4px; margin-bottom:0;">Restaurant confirmation line · connected</h4>
+              </div>
+              <div class="call-wave"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+            <div class="scoreboard">
+              <div class="score"><strong>00:02:18</strong><span>Current call duration</span></div>
+              <div class="score"><strong>91%</strong><span>Intent fulfillment confidence</span></div>
+              <div class="score"><strong>2</strong><span>Escalation branches available</span></div>
+              <div class="score"><strong>Live</strong><span>Transcript + sentiment tracking</span></div>
+            </div>
+            <div class="transcript">
+              <div class="line"><div class="speaker">AI Agent</div><p>Hello, I’m calling on behalf of Elena Carter’s office. I’d like to confirm whether private seating for six is available tonight around 7:45 PM.</p></div>
+              <div class="line"><div class="speaker">Host</div><p>We can hold a semi-private alcove at 8:00 PM, with a tasting minimum of $120 per guest. Would that work?</p></div>
+              <div class="line"><div class="speaker">AI Agent</div><p>That is acceptable pending final approval. Please hold the slot for 10 minutes while I confirm with the client’s office.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h4>Voice orchestration features</h4>
+          <div class="call-points">
+            <div class="list-item">
+              <strong>Context-aware scripts</strong>
+              <span>Calls launch with objectives, known preferences, fallback budgets, and escalation instructions already embedded.</span>
+            </div>
+            <div class="list-item">
+              <strong>Live handoff support</strong>
+              <span>Human operator can join mid-call if sentiment drops, identity verification is needed, or negotiation goes off-script.</span>
+            </div>
+            <div class="list-item">
+              <strong>Post-call recap</strong>
+              <span>Slack receives a structured recap with transcript highlights, promised actions, timestamps, and next recommended step.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflows" class="reveal">
+      <div class="section-head">
+        <div>
+          <h3>Orders, reservations, and task workflows</h3>
+          <p>The product is not a single-purpose bot. It acts like a high-end executive operations layer that can execute recurring workflows while preserving approvals, visibility, and premium service quality.</p>
+        </div>
+        <div class="badge">Reusable workflow templates across personal and business operations</div>
+      </div>
+
+      <div class="grid-3">
+        <article class="workflow-card reveal">
+          <div class="workflow-icon">🍽️</div>
+          <h4>Reservations</h4>
+          <div class="workflow-list">
+            <div class="list-item"><strong>Dining, hotels, travel holds</strong><span>Finds inventory, compares options, handles waitlists, and confirms details via browser or phone.</span></div>
+            <div class="list-item"><strong>Preference memory</strong><span>Dietary needs, seating style, loyalty programs, travel class, and preferred vendors stay consistently applied.</span></div>
+          </div>
+        </article>
+
+        <article class="workflow-card reveal">
+          <div class="workflow-icon">🛍️</div>
+          <h4>Order management</h4>
+          <div class="workflow-list">
+            <div class="list-item"><strong>Reorders + exception handling</strong><span>Places replenishment orders, tracks substitutions, and requests confirmation when pricing or availability changes.</span></div>
+            <div class="list-item"><strong>Receipt capture</strong><span>Stores invoice references, confirmation emails, and cost allocations for later reporting.</span></div>
+          </div>
+        </article>
+
+        <article class="workflow-card reveal">
+          <div class="workflow-icon">✅</div>
+          <h4>Executive task execution</h4>
+          <div class="workflow-list">
+            <div class="list-item"><strong>Calendar + logistics alignment</strong><span>Coordinates deadlines, pickups, buffers, and follow-ups before confirming a task as complete.</span></div>
+            <div class="list-item"><strong>Proactive reminders</strong><span>Surfaces pending approvals, failed automations, and expiring holds before they become operational issues.</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="audit" class="reveal">
+      <div class="section-head">
+        <div>
+          <h3>Audit trail, security, and trust controls</h3>
+          <p>For a product operating on behalf of a principal, trust is the product. Every step below reinforces that the assistant behaves like an accountable teammate, not an opaque automation black box.</p>
+        </div>
+        <div class="badge">Approvals, access scope, and evidence built into the user experience</div>
+      </div>
+
+      <div class="grid-2">
+        <article class="timeline-card">
+          <h4>Action audit log</h4>
+          <div class="audit-list">
+            <div class="list-item">
+              <div class="left"><strong>Slack request ingested</strong><span>Parsed user instruction into 5 sub-actions and assigned approval level B.</span></div>
+              <div class="time">09:12:04</div>
+            </div>
+            <div class="list-item">
+              <div class="left"><strong>Browser session launched</strong><span>Opened approved vendor list in isolated automation environment with masked credentials.</span></div>
+              <div class="time">09:12:22</div>
+            </div>
+            <div class="list-item">
+              <div class="left"><strong>Budget exception detected</strong><span>Flagged projected spend above default dining threshold and paused transaction.</span></div>
+              <div class="time">09:14:09</div>
+            </div>
+            <div class="list-item">
+              <div class="left"><strong>Voice fallback initiated</strong><span>Called venue to validate private seating after online inventory returned no premium slot.</span></div>
+              <div class="time">09:18:43</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="security-card">
+          <h4>Security / approval UX</h4>
+          <div class="risk-list">
+            <div class="list-item"><strong>Scoped credentials</strong><span>Short-lived sessions, vendor-level permissions, and vault-backed token injection keep secrets out of Slack and logs.</span></div>
+            <div class="list-item"><strong>Policy engine</strong><span>Rules can enforce vendor allowlists, spending thresholds, multi-approval steps, or mandatory human review for regulated actions.</span></div>
+            <div class="list-item"><strong>Evidence by default</strong><span>Every material action stores screenshots, transcripts, receipts, and approval metadata to support review and accountability.</span></div>
+          </div>
+          <div class="risk-meter">
+            <div style="display:flex; justify-content:space-between; gap:12px; align-items:center;">
+              <strong style="font-size:1rem;">Current operational risk score</strong>
+              <span class="status green">Low</span>
+            </div>
+            <div class="meter-bar"><div class="meter-fill"></div></div>
+            <div class="subtle">Low score due to explicit approval gate before payment, verified vendor path, and complete evidence capture.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="impact" class="reveal">
+      <div class="section-head">
+        <div>
+          <h3>Business impact snapshot</h3>
+          <p>This concept is positioned as a high-trust, premium assistant platform: strong enough for demanding executive use cases and clear enough for stakeholders to understand cost, speed, and governance value immediately.</p>
+        </div>
+        <div class="badge">Designed to justify a premium implementation budget</div>
+      </div>
+
+      <div class="impact-grid">
+        <article class="impact-card reveal">
+          <div>
+            <div class="subtle">Ops hours recovered / month</div>
+            <div class="impact-number" data-target="126" data-suffix="">0</div>
+          </div>
+          <h4>High-value time returned to operators and executives</h4>
+        </article>
+        <article class="impact-card reveal">
+          <div>
+            <div class="subtle">Median response time</div>
+            <div class="impact-number" data-target="18" data-suffix="">0</div>
+            <div class="subtle">seconds to acknowledge and plan</div>
+          </div>
+          <h4>Immediate responsiveness from Slack intake to action plan</h4>
+        </article>
+        <article class="impact-card reveal">
+          <div>
+            <div class="subtle">Manual follow-ups avoided</div>
+            <div class="impact-number" data-target="72" data-suffix="">0</div>
+            <div class="subtle">per month across bookings, calls, and order exceptions</div>
+          </div>
+          <h4>Less fragmented coordination across channels and staff</h4>
+        </article>
+        <article class="impact-card reveal">
+          <div>
+            <div class="subtle">Approval confidence</div>
+            <div class="impact-number" data-target="98" data-suffix="%">0</div>
+            <div class="subtle">percent of tasks clear enough to approve in one pass</div>
+          </div>
+          <h4>Stronger trust through transparent recommendations and evidence</h4>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer reveal">
+      <div>Static premium demo prepared for the Upwork concept: <strong style="color:#edf4ff;">Build a Personal AI Assistant Agent (Slack → Web Automation + Voice Calls)</strong></div>
+      <div>Suggested positioning: executive assistant automation, premium concierge ops, and high-trust workflow orchestration.</div>
+    </footer>
+  </main>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    const counters = document.querySelectorAll('[data-target]');
+    const countObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.target);
+        let current = 0;
+        const duration = 1200;
+        const step = Math.max(1, Math.round(target / (duration / 20)));
+        const suffix = el.dataset.suffix || '';
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current + suffix;
+        }, 20);
+        obs.unobserve(el);
+      });
+    }, { threshold: 0.4 });
+
+    counters.forEach(counter => countObserver.observe(counter));
+  </script>
+</body>
+</html>

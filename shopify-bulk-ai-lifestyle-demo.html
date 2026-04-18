@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify Bulk AI Lifestyle Image Generation Demo</title>
+  <style>
+    :root {
+      --bg: #0a0f1e;
+      --panel: rgba(13, 20, 37, 0.92);
+      --line: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #9caec7;
+      --accent: #06b6d4;
+      --accent2: #10b981;
+      --violet: #7c3aed;
+      --orange: #fb923c;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(124,58,237,0.18), transparent 25%), radial-gradient(circle at 85% 0%, rgba(6,182,212,0.16), transparent 25%), linear-gradient(180deg, #050816 0%, #0a0f1e 100%);
+    }
+    .page { max-width: 1340px; margin: 0 auto; padding: 28px; }
+    .disclaimer {
+      margin-bottom: 24px; padding: 14px 16px; border-radius: 14px;
+      color: #fde68a; background: rgba(251,146,60,0.1); border:1px solid rgba(251,146,60,0.3);
+    }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 20px 70px rgba(0,0,0,0.34); }
+    .hero { display:grid; grid-template-columns: 1.1fr 0.9fr; gap:24px; margin-bottom:24px; }
+    .hero-copy { padding: 34px; }
+    .badge { display:inline-block; padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; color:#ccfbf1; background:rgba(6,182,212,0.12); border:1px solid rgba(6,182,212,0.28); margin-bottom:18px; }
+    h1 { margin:0 0 14px; font-size: clamp(2.1rem, 4vw, 4rem); line-height:1.04; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 64ch; }
+    .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; margin-top:24px; }
+    .stat { padding:16px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,0.04); }
+    .stat strong { display:block; font-size:1.5rem; }
+    .stat span { color: var(--muted); font-size:0.9rem; }
+    .side { padding: 24px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .chip { padding: 7px 10px; border-radius:999px; font-size:0.82rem; background:rgba(16,185,129,0.1); color:#bbf7d0; border:1px solid rgba(16,185,129,0.28); }
+    .batch-card, .queue, .thumb, .row, .phase, .kpi, .scenario {
+      border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,0.04);
+    }
+    .batch-card { padding:18px; margin-bottom:14px; }
+    .thumbs { display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-top:14px; }
+    .thumb { min-height:120px; position:relative; overflow:hidden; }
+    .thumb:nth-child(1) { background:linear-gradient(160deg, rgba(124,58,237,0.22), rgba(255,255,255,0.02)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320"><rect width="100%" height="100%" fill="%23141b30"/><rect y="0" width="100%" height="145" fill="%23dbeafe" opacity="0.95"/><rect y="145" width="100%" height="175" fill="%23d6d3d1" opacity="0.9"/><rect x="160" y="105" width="160" height="150" rx="22" fill="white" opacity="0.95"/><rect x="195" y="135" width="90" height="88" rx="10" fill="%2306b6d4" opacity="0.92"/></svg>') center/cover; }
+    .thumb:nth-child(2) { background:linear-gradient(160deg, rgba(6,182,212,0.2), rgba(255,255,255,0.02)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320"><rect width="100%" height="100%" fill="%23111827"/><rect width="100%" height="100%" fill="%23f1f5f9" opacity="0.12"/><circle cx="115" cy="78" r="40" fill="white" opacity="0.18"/><rect x="145" y="88" width="190" height="170" rx="18" fill="white" opacity="0.92"/><rect x="185" y="122" width="110" height="110" rx="12" fill="%237c3aed" opacity="0.9"/></svg>') center/cover; }
+    .thumb:nth-child(3) { background:linear-gradient(160deg, rgba(16,185,129,0.2), rgba(255,255,255,0.02)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="320"><rect width="100%" height="100%" fill="%230d1629"/><rect width="100%" height="120" fill="%23dcfce7" opacity="0.9"/><rect y="120" width="100%" height="200" fill="%23fde68a" opacity="0.4"/><rect x="165" y="72" width="160" height="180" rx="20" fill="white" opacity="0.93"/><rect x="205" y="115" width="84" height="98" rx="10" fill="%2310b981" opacity="0.92"/></svg>') center/cover; }
+    .label { position:absolute; left:10px; top:10px; padding:6px 10px; border-radius:999px; background:rgba(10,15,30,0.75); border:1px solid rgba(255,255,255,0.1); font-size:0.78rem; }
+    .queue { padding:16px; }
+    .queue h3 { margin:0 0 14px; font-size:1rem; }
+    .queue-item { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .queue-item:last-child { border-bottom:none; }
+    .muted { color: var(--muted); font-size:0.9rem; }
+    .layout { display:grid; grid-template-columns: 0.95fr 1.05fr; gap:24px; margin-bottom:24px; }
+    .section { padding:26px; }
+    .section h2 { margin:0 0 8px; font-size:1.4rem; }
+    .section p { margin:0; color:var(--muted); }
+    .phases { display:grid; gap:12px; margin-top:18px; }
+    .phase { padding:16px; }
+    .phase strong { display:block; margin-bottom:8px; }
+    .kpis { display:grid; grid-template-columns: repeat(2,1fr); gap:12px; margin-top:18px; }
+    .kpi { padding:16px; }
+    .kpi strong { display:block; font-size:1.45rem; margin-bottom:4px; }
+    .scenario-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-top:18px; }
+    .scenario { padding:16px; min-height:160px; }
+    .scenario strong { display:block; margin-bottom:8px; }
+    .footer-cta { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px 26px; border-radius:22px; background:linear-gradient(135deg, rgba(124,58,237,0.16), rgba(6,182,212,0.12)); border:1px solid var(--line); }
+    .btn { border:none; background:linear-gradient(135deg, var(--violet), var(--accent)); color:white; padding:14px 18px; border-radius:14px; font-weight:700; }
+    @media (max-width: 1024px) {
+      .hero, .layout, .stats, .kpis, .scenario-grid, .thumbs { grid-template-columns: 1fr; }
+      .footer-cta { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="disclaimer">Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.</div>
+
+    <section class="hero">
+      <div class="panel hero-copy">
+        <div class="badge">Automation Expert Needed: Shopify Bulk AI Lifestyle Image Generation</div>
+        <h1>Generate lifestyle imagery for <span style="background:linear-gradient(135deg,#fff,#a5f3fc,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">hundreds of Shopify SKUs at scale</span>.</h1>
+        <p class="lead">This static demo showcases a high-volume automation system for Shopify brands: batch-select products, enrich product context, generate multiple AI lifestyle scenes per SKU, route exceptions for review, and publish approved creatives back to the storefront or campaign library.</p>
+        <div class="stats">
+          <div class="stat"><strong>600+</strong><span>lifestyle images generated per overnight batch</span></div>
+          <div class="stat"><strong>89%</strong><span>reduction in manual creative ops workload</span></div>
+          <div class="stat"><strong>3.1x</strong><span>faster launch speed for new collections</span></div>
+        </div>
+      </div>
+
+      <div class="panel side">
+        <div class="topline"><strong>Bulk generation control center</strong><span class="chip">Automation running</span></div>
+        <div class="batch-card">
+          <strong>Batch #LS-APR-042</strong>
+          <div class="muted">Collection: Summer Hydration Essentials · 148 products · 4 lifestyle prompts each</div>
+          <div class="thumbs">
+            <div class="thumb"><div class="label">Kitchen counter scene</div></div>
+            <div class="thumb"><div class="label">Gym bag scene</div></div>
+            <div class="thumb"><div class="label">Outdoor picnic scene</div></div>
+          </div>
+        </div>
+        <div class="queue">
+          <h3>Pipeline status</h3>
+          <div class="queue-item"><div><strong>Prompt enrichment</strong><div class="muted">Materials, audience, use-case, and brand tone merged from Shopify tags.</div></div><strong style="color:#86efac;">Done</strong></div>
+          <div class="queue-item"><div><strong>Scene generation</strong><div class="muted">412 / 592 image renders completed across 3 GPU workers.</div></div><strong style="color:#93c5fd;">In progress</strong></div>
+          <div class="queue-item"><div><strong>QC + publish</strong><div class="muted">Low-confidence outputs routed to review; approved set will sync automatically.</div></div><strong style="color:#fde68a;">Queued</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel section">
+        <h2>Bulk automation workflow</h2>
+        <p>This is the business logic an Upwork client wants: not one pretty image, but an engine that continuously produces campaign-ready visuals for large catalogs.</p>
+        <div class="phases">
+          <div class="phase"><strong>1. Shopify catalog intake</strong><span class="muted">Select products by collection, tag, vendor, inventory status, or launch date.</span></div>
+          <div class="phase"><strong>2. AI prompt orchestration</strong><span class="muted">Generate scene briefs from title, benefits, materials, audience, and historical winners.</span></div>
+          <div class="phase"><strong>3. Parallel rendering</strong><span class="muted">Produce multiple lifestyle angles per SKU with brand-safe negative prompts and aspect-ratio presets.</span></div>
+          <div class="phase"><strong>4. Exception handling</strong><span class="muted">Detect anatomy issues, label distortions, or brand conflicts and reroute only those outputs.</span></div>
+          <div class="phase"><strong>5. Auto-publish</strong><span class="muted">Push approved images into Shopify media, paid social folders, and seasonal campaign sets.</span></div>
+        </div>
+      </div>
+
+      <div class="panel section">
+        <h2>Operational KPIs</h2>
+        <div class="kpis">
+          <div class="kpi"><strong>148</strong><div class="muted">products processed in current batch</div></div>
+          <div class="kpi"><strong>4.0</strong><div class="muted">average scene concepts per SKU</div></div>
+          <div class="kpi"><strong>12 min</strong><div class="muted">average review time for flagged exceptions only</div></div>
+          <div class="kpi"><strong>94%</strong><div class="muted">assets accepted without human editing</div></div>
+        </div>
+        <div class="phases">
+          <div class="phase"><strong>Why this saves money</strong><span class="muted">Creative teams stop building repetitive mockups one-by-one and focus only on outliers or hero campaigns.</span></div>
+          <div class="phase"><strong>Why this improves revenue</strong><span class="muted">More SKUs get lifestyle imagery, improving click-through and conversion across category pages, PDPs, and ads.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section" style="margin-bottom:24px;">
+      <h2>Example use cases supported by the automation</h2>
+      <p>Each scenario highlights how bulk generation supports real merchandising and growth goals.</p>
+      <div class="scenario-grid">
+        <div class="scenario"><strong>New collection launches</strong><span class="muted">Generate hero lifestyle assets for every product before launch day instead of prioritizing just a few bestsellers.</span></div>
+        <div class="scenario"><strong>Seasonal campaign refreshes</strong><span class="muted">Swap summer, holiday, or back-to-school environments across an entire catalog with minimal manual work.</span></div>
+        <div class="scenario"><strong>Catalog testing at scale</strong><span class="muted">Produce multiple scenes per SKU to test which visual angle performs best in ads and on PDPs.</span></div>
+      </div>
+    </section>
+
+    <section class="footer-cta">
+      <div>
+        <h2 style="margin:0 0 8px;">Why this demo is strong for the job</h2>
+        <div class="muted">It clearly sells the value of automation expertise: batch orchestration, quality controls, Shopify syncing, and business outcomes for large ecommerce catalogs.</div>
+      </div>
+      <button class="btn">Launch Bulk Lifestyle Batch</button>
+    </section>
+  </div>
+</body>
+</html>

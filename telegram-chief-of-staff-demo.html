@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Chief of Staff AI — Static Demo</title>
+<style>
+:root{
+  --bg:#08111f;
+  --panel:#0f1b2e;
+  --panel-2:#13233c;
+  --soft:#1b3153;
+  --line:rgba(148,163,184,.18);
+  --text:#e5eefc;
+  --muted:#93a9c7;
+  --accent:#36a8ff;
+  --accent-2:#7c5cff;
+  --green:#31c48d;
+  --amber:#f5b942;
+  --red:#fb7185;
+  --telegram:#229ED9;
+  --card-shadow:0 18px 50px rgba(2,8,23,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(54,168,255,.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(124,92,255,.16), transparent 26%),
+    linear-gradient(180deg, #07101d 0%, #091424 100%);
+  color:var(--text);
+  min-height:100vh;
+}
+.container{width:min(1440px,calc(100% - 32px));margin:0 auto;padding:28px 0 48px}
+.hero{
+  background:linear-gradient(135deg, rgba(17,28,47,.95), rgba(10,18,31,.95));
+  border:1px solid var(--line);
+  border-radius:28px;
+  box-shadow:var(--card-shadow);
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:999px;filter:blur(8px);opacity:.45}
+.hero:before{width:280px;height:280px;background:rgba(54,168,255,.15);top:-110px;right:-70px}
+.hero:after{width:220px;height:220px;background:rgba(124,92,255,.14);bottom:-120px;left:-40px}
+.badge-row,.metric-strip,.section-grid,.details-grid,.expense-grid,.brief-grid{display:grid;gap:16px}
+.hero-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{display:flex;align-items:flex-start;gap:16px;max-width:760px}
+.logo{
+  width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--telegram),#0c6bdc);
+  display:grid;place-items:center;font-size:28px;box-shadow:0 10px 30px rgba(34,158,217,.35)
+}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(54,168,255,.28);background:rgba(54,168,255,.08);border-radius:999px;color:#bce6ff;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{margin:14px 0 12px;font-size:clamp(32px,5vw,54px);line-height:1.03;letter-spacing:-.04em}
+.hero p{margin:0;color:#c4d3ea;font-size:16px;line-height:1.6;max-width:720px}
+.hero-side{min-width:280px;flex:1;display:flex;justify-content:flex-end}
+.snapshot{
+  width:min(360px,100%);background:rgba(8,17,31,.72);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.16);border-radius:24px;padding:18px
+}
+.snapshot h3,.panel-title{margin:0 0 14px;font-size:15px;letter-spacing:.02em;color:#f4f8ff}
+.snapshot ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.snapshot li{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:rgba(19,35,60,.78);border:1px solid rgba(148,163,184,.12);border-radius:16px;font-size:13px;color:#c8d6ea}
+.snapshot strong{color:#fff;font-size:15px}
+.metric-strip{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;position:relative;z-index:1}
+.metric{
+  background:rgba(15,27,46,.86);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px
+}
+.metric .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.metric .value{font-size:28px;font-weight:800;margin:10px 0 6px}
+.metric .delta{font-size:13px;color:#b8cae3}
+.demo-disclaimer{display:block;max-width:min(760px,calc(100% - 32px));margin:16px auto 0;padding:10px 14px;background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.22);border-radius:12px;color:#cbd5e1;text-align:center;font:500 11px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+.section-grid{grid-template-columns:1.15fr .85fr;margin-top:22px;align-items:start}
+.panel{
+  background:rgba(15,27,46,.9);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:var(--card-shadow)
+}
+.panel-subtitle{font-size:13px;color:var(--muted);margin:-6px 0 18px;line-height:1.5}
+.phone{
+  background:#0c1728;border-radius:30px;padding:14px;border:1px solid rgba(148,163,184,.15);box-shadow:0 14px 40px rgba(2,8,23,.45)
+}
+.phone-frame{background:#0a1422;border-radius:24px;overflow:hidden;border:1px solid rgba(148,163,184,.1)}
+.phone-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#14253f;border-bottom:1px solid rgba(148,163,184,.12)}
+.bot-ident{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3bb7ff,#0d77ff);font-size:18px}
+.name{font-weight:700;font-size:14px}
+.status{font-size:12px;color:#7fd8ac}
+.phone-actions{display:flex;gap:8px;color:#90a8ca;font-size:12px}
+.chat{padding:16px;background:linear-gradient(180deg,#0d182a 0%,#0a1422 100%);display:flex;flex-direction:column;gap:12px;min-height:580px}
+.msg{max-width:86%;padding:12px 14px;border-radius:18px;font-size:13px;line-height:1.5;border:1px solid transparent}
+.msg.bot{align-self:flex-start;background:#152740;border-color:rgba(148,163,184,.08)}
+.msg.user{align-self:flex-end;background:#203e68;border-color:rgba(86,168,255,.25)}
+.msg .time{display:block;margin-top:8px;font-size:11px;color:#8ca4c8;text-align:right}
+.quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:7px 10px;border-radius:999px;background:rgba(54,168,255,.12);border:1px solid rgba(54,168,255,.25);color:#cae9ff;font-size:11px;font-weight:700}
+.inputbar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#101e32;border-top:1px solid rgba(148,163,184,.12);color:#8fa8ca;font-size:13px}
+.input-pill{flex:1;background:#0c1728;border:1px solid rgba(148,163,184,.12);padding:11px 14px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.command-list{display:grid;gap:12px}
+.command-item{padding:14px;border-radius:18px;border:1px solid rgba(148,163,184,.13);background:linear-gradient(180deg, rgba(19,35,60,.9), rgba(14,25,43,.9))}
+.command-item .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.command-item code{color:#86d5ff;font-weight:800;font-size:14px}
+.command-item p{margin:0;color:#bfd0e6;font-size:13px;line-height:1.55}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(124,92,255,.15);color:#d7ceff;font-size:11px;border:1px solid rgba(124,92,255,.25)}
+.details-grid{grid-template-columns:1fr 1fr;margin-top:22px}
+.card-stack{display:grid;gap:14px}
+.contact-card,.timeline-card,.integration-card,.brief-card,.city-card,.expense-card{padding:18px;border-radius:22px;background:linear-gradient(180deg, rgba(19,35,60,.94), rgba(13,24,41,.92));border:1px solid rgba(148,163,184,.13)}
+.contact-head,.timeline-row,.integration-row,.receipt-row,.city-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.contact-person{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.contact-avatar{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#7c5cff,#4d33d8)}
+.contact-meta h4,.brief-card h4,.integration-card h4,.expense-card h4,.city-card h4,.timeline-card h4{margin:0;font-size:18px}
+.contact-meta small,.muted, .timeline-card small{color:var(--muted)}
+.pills,.signals,.integration-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.15);color:#d8e5f7;font-size:11px}
+.signal{padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.45}
+.signal.green{background:rgba(49,196,141,.12);border:1px solid rgba(49,196,141,.24);color:#b9f1db}
+.signal.amber{background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.2);color:#fde8b6}
+.signal.red{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.2);color:#ffd1da}
+.timeline{display:grid;gap:12px;margin-top:12px}
+.timeline-row{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,184,.12)}
+.timeline-row strong{display:block;margin-bottom:4px}
+.timeline-row small{display:block;font-size:12px;line-height:1.45}
+.integration-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.integration-row{margin-bottom:12px}
+.integration-status{font-size:12px;font-weight:700}
+.status-live{color:#8ef0b9}.status-sync{color:#9fd6ff}.status-warning{color:#ffd48c}
+.brief-grid{grid-template-columns:1.1fr .9fr;gap:22px;margin-top:22px}
+.brief-list{display:grid;gap:12px;margin-top:12px}
+.brief-item{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.12)}
+.brief-item strong{display:block;margin-bottom:6px}
+.city-grid{display:grid;gap:12px;margin-top:12px}
+.city-row{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.12)}
+.city-score{font-size:22px;font-weight:800;color:#fff}
+.expense-grid{grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.receipt-box{background:#f8fafc;color:#0f172a;border-radius:24px;padding:18px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.08)}
+.receipt-paper{background:white;border-radius:18px;padding:18px;box-shadow:0 18px 30px rgba(15,23,42,.08);font-family:"SFMono-Regular",Consolas,monospace}
+.receipt-paper h5{margin:0 0 10px;font-size:16px;text-align:center}
+.receipt-line{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(15,23,42,.12)}
+.receipt-total{display:flex;justify-content:space-between;padding-top:10px;margin-top:8px;font-weight:800}
+.ocr-panel{display:grid;gap:12px}
+.receipt-row{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.12)}
+.footer-note{margin-top:22px;text-align:center;color:#8ea5c6;font-size:12px}
+@media (max-width:1200px){
+  .section-grid,.details-grid,.brief-grid,.expense-grid,.integration-grid{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .container{width:min(100% - 20px,1440px);padding-top:18px}
+  .hero{padding:20px}
+  .metric-strip{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .metric-strip{grid-template-columns:1fr}
+  .chat{min-height:auto}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <section class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="logo">✈️</div>
+        <div>
+          <span class="kicker">Telegram-Based AI Chief of Staff</span>
+          <h1>Personal AI networking & lifestyle bot that runs from one Telegram command inbox.</h1>
+          <p>
+            This polished static demo presents a premium chief-of-staff workflow: triaged Telegram commands, outreach intelligence, relationship memory, follow-up tracking, Gmail + calendar sync, morning briefing, city recommendations, and receipt OCR for light expense handling.
+          </p>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="snapshot">
+          <h3>Live executive snapshot</h3>
+          <ul>
+            <li><span>Priority requests cleared</span><strong>14 / 16</strong></li>
+            <li><span>Warm intros ready to send</span><strong>6</strong></li>
+            <li><span>Follow-ups due today</span><strong>9</strong></li>
+            <li><span>Unread Gmail items summarized</span><strong>18</strong></li>
+            <li><span>Calendar conflicts auto-flagged</span><strong>2</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-strip">
+      <div class="metric">
+        <div class="label">Inbox command triage</div>
+        <div class="value">92%</div>
+        <div class="delta">Commands categorized in under 30 seconds</div>
+      </div>
+      <div class="metric">
+        <div class="label">Relationship coverage</div>
+        <div class="value">148</div>
+        <div class="delta">Contacts enriched with notes, context, and last-touch dates</div>
+      </div>
+      <div class="metric">
+        <div class="label">Travel + city recs</div>
+        <div class="value">3</div>
+        <div class="delta">Curated plans for New York, Lisbon, and Tokyo</div>
+      </div>
+      <div class="metric">
+        <div class="label">Expense capture</div>
+        <div class="value">$1.8k</div>
+        <div class="delta">This week’s receipts parsed into categories and vendors</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="demo-disclaimer" role="note">Disclaimer: All displayed data, names, messages, and metrics are fictional and shown for visual demonstration purposes only.</div>
+
+  <section class="section-grid">
+    <div class="panel">
+      <h2 class="panel-title">Telegram command inbox</h2>
+      <div class="panel-subtitle">A single chat thread acts as the executive control surface. Incoming commands are interpreted, actioned, and summarized with context-aware output.</div>
+      <div class="phone">
+        <div class="phone-frame">
+          <div class="phone-top">
+            <div class="bot-ident">
+              <div class="avatar">🤵</div>
+              <div>
+                <div class="name">Chief of Staff AI</div>
+                <div class="status"><span class="dot"></span> online · synced to Gmail + Calendar</div>
+              </div>
+            </div>
+            <div class="phone-actions">🔔 3 &nbsp; 📎 2 &nbsp; ⚙️</div>
+          </div>
+          <div class="chat">
+            <div class="msg user">/morningbrief<div class="time">07:05</div></div>
+            <div class="msg bot">Good morning, Mia. You have 4 meetings, 2 follow-ups due, 1 birthday reminder, a lunch opening in SoHo, and one high-priority intro opportunity with Nova Capital.<div class="quick-actions"><span class="chip">Open full briefing</span><span class="chip">Draft follow-ups</span><span class="chip">Reorder day</span></div><span class="time">07:05</span></div>
+
+            <div class="msg user">/outreach find warm intros for Samir in climate VC<div class="time">07:07</div></div>
+            <div class="msg bot">Found 3 warm intro paths. Best path: <strong>Lena Brooks → Arun Patel → Samir Qureshi</strong>. Confidence 8.9/10 based on recent dinner notes, overlapping fund thesis, and strong response history.<div class="quick-actions"><span class="chip">View relationship graph</span><span class="chip">Draft intro request</span><span class="chip">Schedule follow-up</span></div><span class="time">07:07</span></div>
+
+            <div class="msg user">/city tonight in NYC after West Village dinner<div class="time">07:11</div></div>
+            <div class="msg bot">Three post-dinner options within 12 minutes: Bemelmans Bar for quiet networking, Django for jazz, and Casa Cruz rooftop for premium client hosting. Weather is clear and traffic is light.<span class="time">07:11</span></div>
+
+            <div class="msg user">/receipt upload — Mercer Kitchen<div class="time">07:14</div></div>
+            <div class="msg bot">Receipt parsed: <strong>$148.32</strong>, vendor Mercer Kitchen, category Client Meal, attendees Mia + Daniel + Priya, reimbursable flag pending. Added to weekly expense digest.<span class="time">07:14</span></div>
+          </div>
+          <div class="inputbar">
+            <div>➕</div>
+            <div class="input-pill">Ask for outreach, scheduling, travel, or expenses…</div>
+            <div>🎤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">High-value commands</h2>
+      <div class="panel-subtitle">Designed for fast executive use inside Telegram, with lightweight syntax and meaningful results.</div>
+      <div class="command-list">
+        <div class="command-item">
+          <div class="head"><code>/morningbrief</code><span class="tag">Daily planning</span></div>
+          <p>Summarizes Gmail, calendar, contact priorities, birthdays, follow-ups, and personal logistics into one message every morning.</p>
+        </div>
+        <div class="command-item">
+          <div class="head"><code>/outreach [goal]</code><span class="tag">Relationship intelligence</span></div>
+          <p>Surfaces best introduction paths, shared context, suggested copy, and a ranked confidence score for outreach decisions.</p>
+        </div>
+        <div class="command-item">
+          <div class="head"><code>/contact [name]</code><span class="tag">Memory + CRM</span></div>
+          <p>Returns a compact profile with notes, meeting history, preferences, assistants, spouse/kids mentions, and next best action.</p>
+        </div>
+        <div class="command-item">
+          <div class="head"><code>/followups due</code><span class="tag">Auto-tracking</span></div>
+          <p>Shows stale threads, draft reminders, and who needs a nudge today based on last interaction and relationship importance.</p>
+        </div>
+        <div class="command-item">
+          <div class="head"><code>/city [place/time]</code><span class="tag">Lifestyle layer</span></div>
+          <p>Suggests restaurants, quiet meeting spots, workouts, and client-friendly plans based on neighborhood, timing, and vibe.</p>
+        </div>
+        <div class="command-item">
+          <div class="head"><code>/receipt [photo]</code><span class="tag">OCR + expenses</span></div>
+          <p>Extracts merchant, date, amount, attendees, and category from a receipt image, then rolls it into an expense summary.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="details-grid">
+    <div class="panel">
+      <h2 class="panel-title">Outreach intelligence + contact profiles</h2>
+      <div class="panel-subtitle">Relationship memory is organized around who matters, why now, and what message to send next.</div>
+      <div class="card-stack">
+        <div class="contact-card">
+          <div class="contact-head">
+            <div class="contact-person">
+              <div class="contact-avatar">🧠</div>
+              <div class="contact-meta">
+                <h4>Samir Qureshi</h4>
+                <small>Partner, Northline Climate Ventures · San Francisco</small>
+              </div>
+            </div>
+            <span class="tag">Priority intro target</span>
+          </div>
+          <div class="pills">
+            <span class="pill">Met once at Helios Summit</span>
+            <span class="pill">Interested in grid software</span>
+            <span class="pill">Assistant: Elena Park</span>
+            <span class="pill">Prefers concise notes</span>
+          </div>
+          <div class="signals">
+            <div class="signal green">Best warm path available through Lena Brooks. She hosted Samir at a founder dinner 11 days ago and replied positively to 9/11 past intro requests.</div>
+            <div class="signal amber">Avoid sending on Thursday afternoon — historically low response window due to investment committee.</div>
+            <div class="signal red">Current inbox load high; draft should stay under 90 words and lead with portfolio relevance.</div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-head">
+            <div>
+              <h4 style="margin:0 0 6px">Suggested intro draft</h4>
+              <small class="muted">Generated from shared context, last-touch notes, and tone preferences</small>
+            </div>
+            <span class="tag">Ready to paste</span>
+          </div>
+          <div class="brief-item" style="margin-top:12px">
+            <strong>To Lena Brooks</strong>
+            <div>Would you be open to a quick intro to Samir? I think he’d find Mia’s grid resilience thesis genuinely relevant, especially after Northline’s recent storage investments. Happy to send a tight blurb if useful.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Follow-up tracking</h2>
+      <div class="panel-subtitle">Stale threads are ranked by strategic value, urgency, and last engagement signal.</div>
+      <div class="timeline-card">
+        <div class="timeline">
+          <div class="timeline-row">
+            <div>
+              <strong>Daniel Kim — send post-dinner note</strong>
+              <small>Last touched 2 days ago · promised Lisbon founder list · high reciprocity signal</small>
+            </div>
+            <span class="tag">Due today</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Arun Patel — confirm intro timing</strong>
+              <small>Draft prepared automatically from Telegram request · waiting for your approval</small>
+            </div>
+            <span class="tag">Approval needed</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Sofia Mendes — birthday + coffee nudge</strong>
+              <small>Birthday tomorrow · in NYC next week · last in-person meeting 43 days ago</small>
+            </div>
+            <span class="tag">Smart prompt</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Helios Angels group thread</strong>
+              <small>No response for 8 days · bot recommends new subject line tied to Monday’s policy update</small>
+            </div>
+            <span class="tag">Rescue thread</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="brief-grid">
+    <div class="panel">
+      <h2 class="panel-title">Gmail + calendar integration</h2>
+      <div class="panel-subtitle">Unified decision support across communication and scheduling without leaving Telegram.</div>
+      <div class="integration-grid">
+        <div class="integration-card">
+          <div class="integration-row">
+            <div>
+              <h4>Gmail summary</h4>
+              <small class="muted">Unread messages distilled into action categories</small>
+            </div>
+            <div class="integration-status status-live">● Live sync</div>
+          </div>
+          <div class="brief-list">
+            <div class="brief-item"><strong>6 investor emails</strong> 2 urgent, 3 informational, 1 can be delegated to assistant.</div>
+            <div class="brief-item"><strong>3 founder updates</strong> Bot highlighted one hiring ask and one fundraising milestone worth replying to.</div>
+            <div class="brief-item"><strong>9 low-value promos hidden</strong> Kept out of the Telegram briefing to reduce noise.</div>
+          </div>
+        </div>
+
+        <div class="integration-card">
+          <div class="integration-row">
+            <div>
+              <h4>Calendar orchestration</h4>
+              <small class="muted">Meeting prep, conflict detection, and whitespace suggestions</small>
+            </div>
+            <div class="integration-status status-sync">● Synced</div>
+          </div>
+          <div class="brief-list">
+            <div class="brief-item"><strong>08:30 Team standup</strong> Prep notes attached from last action items.</div>
+            <div class="brief-item"><strong>12:15 Lunch in SoHo</strong> Travel buffer optimized; bot suggests leaving 9 minutes earlier due to road closure.</div>
+            <div class="brief-item"><strong>16:00 Investor call</strong> Conflict risk detected with a gym session; suggested reschedule already drafted.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Morning briefing</h2>
+      <div class="panel-subtitle">A concise executive digest delivered automatically at the start of the day.</div>
+      <div class="brief-card">
+        <h4>07:05 AM briefing digest</h4>
+        <div class="brief-list">
+          <div class="brief-item"><strong>Top priority</strong> Approve Lena → Samir intro request before 09:00 for highest reply odds.</div>
+          <div class="brief-item"><strong>Relationships</strong> Daniel Kim, Sofia Mendes, and Priya Shah need touches today.</div>
+          <div class="brief-item"><strong>Personal logistics</strong> Driver pickup at 11:40, rain starts after 18:00, and dinner reservation is confirmed for 20:15.</div>
+          <div class="brief-item"><strong>Focus recommendation</strong> Protect 14:00–15:30 for deep work — currently the cleanest uninterrupted block.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="expense-grid">
+    <div class="panel">
+      <h2 class="panel-title">City recommendations</h2>
+      <div class="panel-subtitle">Lifestyle support that feels premium, context-aware, and practical.</div>
+      <div class="city-grid">
+        <div class="city-card city-row">
+          <div>
+            <h4>New York · tonight after West Village dinner</h4>
+            <small class="muted">Quiet networking spots within 12 minutes</small>
+            <div class="pills"><span class="pill">Cocktails</span><span class="pill">Low noise</span><span class="pill">Client-friendly</span></div>
+          </div>
+          <div class="city-score">9.4</div>
+        </div>
+        <div class="city-row">
+          <div>
+            <strong>Bemelmans Bar</strong><br>
+            <small class="muted">Classic, discreet, ideal for one high-value conversation.</small>
+          </div>
+          <span class="tag">Best fit</span>
+        </div>
+        <div class="city-row">
+          <div>
+            <strong>Django</strong><br>
+            <small class="muted">Live jazz, energetic but polished for later-evening hosting.</small>
+          </div>
+          <span class="tag">Atmosphere</span>
+        </div>
+        <div class="city-row">
+          <div>
+            <strong>Casa Cruz Rooftop</strong><br>
+            <small class="muted">Premium feel with stronger visual impact for out-of-town guests.</small>
+          </div>
+          <span class="tag">Impress clients</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Receipt / expense OCR</h2>
+      <div class="panel-subtitle">Fast visual extraction from receipts directly forwarded in Telegram.</div>
+      <div class="ocr-panel">
+        <div class="receipt-box">
+          <div class="receipt-paper">
+            <h5>MERCER KITCHEN</h5>
+            <div class="receipt-line"><span>Table 14 · 3 guests</span><span>06/18 20:41</span></div>
+            <div class="receipt-line"><span>Hamachi crudo</span><span>$26.00</span></div>
+            <div class="receipt-line"><span>Roasted salmon</span><span>$38.00</span></div>
+            <div class="receipt-line"><span>Two mocktails</span><span>$24.00</span></div>
+            <div class="receipt-line"><span>Service + tax</span><span>$60.32</span></div>
+            <div class="receipt-total"><span>Total</span><span>$148.32</span></div>
+          </div>
+        </div>
+        <div class="expense-card">
+          <div class="receipt-row">
+            <div>
+              <h4>Parsed fields</h4>
+              <small class="muted">Generated from uploaded image</small>
+            </div>
+          </div>
+          <div class="brief-list">
+            <div class="brief-item"><strong>Vendor</strong> Mercer Kitchen</div>
+            <div class="brief-item"><strong>Category</strong> Client meal · NYC</div>
+            <div class="brief-item"><strong>Attendees</strong> Mia Torres, Daniel Kim, Priya Shah</div>
+            <div class="brief-item"><strong>Accounting status</strong> Added to weekly digest, reimbursement flag set to pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">Static concept demo for the Upwork brief “Build Me a Personal AI Networking & Lifestyle Bot (Telegram-Based)”. Built with fictional data and no backend dependencies.</div>
+</div>
+<script>
+(function(){
+  const metrics = document.querySelectorAll('.metric .value, .city-score');
+  metrics.forEach((el, index) => {
+    el.animate([
+      {opacity:0, transform:'translateY(10px)'},
+      {opacity:1, transform:'translateY(0)'}
+    ], {duration:500 + index * 90, fill:'forwards', easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
+})();
+</script>
+</body>
+</html>
